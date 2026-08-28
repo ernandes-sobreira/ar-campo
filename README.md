@@ -39,3 +39,11 @@ A gravação fica guardada dentro do app (não depende da pasta Downloads) e pod
 ## Atualizar
 
 Editar `index.html` no GitHub. Ao abrir o app com internet, o service worker baixa a versão nova. Ao mudar versão, alterar também `CACHE` em `sw.js`.
+
+## Versão 1.1
+
+- Projeto pré-preenchido com os dados do projeto de doutorado (Adryelle Lemes de Campos, orientação Wilkinson Lopes Lázaro, PPGCA/UNEMAT). Equipe editável na aba Projeto, incluindo Iana Glatz.
+- Aba Locais: cadastre cada comunidade ou área-controle (nome, município, grupo "Exposto à fumaça" ou "Controle", descrição, GPS). Toda entrevista é vinculada a um local.
+- Resultados com três modos: visão geral (com filtro por local), comparar por local, comparar exposto × controle.
+- Câmera dentro do app (foto e documento), com troca de câmera e sequência de fotos. Envio da galeria continua disponível.
+- CSV e JSON incluem local, município do local e grupo.

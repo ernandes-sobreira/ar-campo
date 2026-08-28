@@ -222,6 +222,20 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
 .fr .v.vazio{color:var(--faint);font-weight:400}
 .fr .v.long{font-weight:400;white-space:pre-wrap}
 
+/* ===== CÂMERA ===== */
+.cam{position:fixed;inset:0;background:#000;z-index:300;display:none;flex-direction:column}
+.cam.open{display:flex}
+.cam video,.cam canvas,.cam img{flex:1;width:100%;height:100%;object-fit:contain;background:#000}
+.cam-top{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:600;font-size:14px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.cam-bot{position:absolute;bottom:0;left:0;right:0;padding:22px 20px 34px;display:flex;justify-content:center;align-items:center;gap:26px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.cam-shot{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);box-shadow:0 0 0 2px #fff inset}
+.cam-shot:active{transform:scale(.94)}
+.cam-ib{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.cam-ib svg{width:22px;height:22px}
+.cam .btn{border-color:rgba(255,255,255,.4)}
+.grp{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+.grp.exp{background:var(--ember-soft);color:var(--ember-deep)}.grp.ctl{background:var(--air-soft);color:var(--air)}.grp.nd{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.cmp{overflow-x:auto}.cmp table{min-width:520px}
 /* ===== MODAL ===== */
 .modal{position:fixed;inset:0;background:rgba(28,25,23,.55);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(2px)}
 .modal.open{display:flex}
@@ -285,6 +299,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
     <button class="tab on" data-p="painel" onclick="go('painel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</button>
     <button class="tab" data-p="nova" onclick="go('nova')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova entrevista</button>
     <button class="tab" data-p="lista" onclick="go('lista')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Entrevistas</button>
+    <button class="tab" data-p="locais" onclick="go('locais')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Locais</button>
     <button class="tab" data-p="resultados" onclick="go('resultados')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
     <button class="tab" data-p="arquivos" onclick="go('arquivos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Arquivos</button>
     <button class="tab" data-p="exportar" onclick="go('exportar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exportar</button>
@@ -298,7 +313,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
       <div class="grid kpis" id="kpis"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="card"><h3>Últimas entrevistas</h3><div id="ultimas"></div></div>
-        <div class="card"><h3>Por comunidade</h3><div id="porComunidade"></div></div>
+        <div class="card"><h3>Por local de pesquisa</h3><div id="porComunidade"></div></div>
       </div>
       <div class="card"><h3>Segurança dos dados</h3><div id="seguranca" class="small muted"></div></div>
     </section>
@@ -317,10 +332,17 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
       <div class="ph"><h1 class="pt">Entrevistas<small id="listaSub"></small></h1><button class="btn p" onclick="novaEntrevista()">+ Nova</button></div>
       <div class="filters">
         <input class="inp" id="fBusca" placeholder="Buscar nome, código ou comunidade" oninput="renderLista()" style="flex:1;min-width:200px">
+        <select id="fLocal" onchange="renderLista()"><option value="">Todos os locais</option></select>
         <select id="fCom" onchange="renderLista()"><option value="">Todas as comunidades</option></select>
         <select id="fMun" onchange="renderLista()"><option value="">Todos os municípios</option></select>
       </div>
       <div class="ilist" id="lista"></div>
+    </section>
+
+    <!-- LOCAIS -->
+    <section class="page" id="p-locais">
+      <div class="ph"><h1 class="pt">Locais de pesquisa<small>Um projeto, vários locais. Cada entrevista pertence a um local, e os locais podem ser comparados nos resultados.</small></h1><button class="btn p" onclick="abrirLocal()">+ Novo local</button></div>
+      <div id="locaisLista"></div>
     </section>
 
     <!-- RESULTADOS -->
@@ -328,6 +350,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
       <div class="ph"><h1 class="pt">Resultados<small>Frequências descritivas de todos os entrevistados</small></h1>
         <div class="row"><button class="btn" onclick="imprimirResultados()">Imprimir / PDF</button></div></div>
       <div class="filters">
+        <select id="rModo" onchange="renderResultados()"><option value="geral">Visão geral</option><option value="local">Comparar por local</option><option value="grupo">Comparar exposto × controle</option></select>
+        <select id="rLocal" onchange="renderResultados()"><option value="">Todos os locais</option></select>
         <select id="rCom" onchange="renderResultados()"><option value="">Todas as comunidades</option></select>
         <select id="rMun" onchange="renderResultados()"><option value="">Todos os municípios</option></select>
         <select id="rSexo" onchange="renderResultados()"><option value="">Ambos os sexos</option><option>Feminino</option><option>Masculino</option></select>
@@ -340,6 +364,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
       <div class="ph"><h1 class="pt">Arquivos<small>Fotos, gravações e documentos guardados no aparelho</small></h1></div>
       <div class="filters">
         <select id="aTipo" onchange="renderArquivos()"><option value="">Todos os tipos</option><option value="foto">Fotos</option><option value="audio">Gravações</option><option value="documento">Documentos</option></select>
+        <select id="aLocal" onchange="renderArquivos()"><option value="">Todos os locais</option></select>
         <select id="aEnt" onchange="renderArquivos()"><option value="">Todas as entrevistas</option></select>
       </div>
       <div id="arquivos"></div>
@@ -385,6 +410,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
           <div class="q"><label class="ql" for="pj_orient">Orientador(a)</label><input class="inp" id="pj_orient"></div>
           <div class="q"><label class="ql" for="pj_inst">Instituição / programa</label><input class="inp" id="pj_inst"></div>
           <div class="q"><label class="ql" for="pj_caae">CAAE / parecer CEP</label><input class="inp" id="pj_caae"></div>
+          <div class="q" style="grid-column:1/-1"><label class="ql" for="pj_equipe">Equipe <small>um nome por linha, com o papel após dois-pontos</small></label><textarea class="inp" id="pj_equipe" placeholder="Nome: papel"></textarea></div>
           <div class="q"><label class="ql" for="pj_entrev">Entrevistador(a) padrão <small>preenche as novas entrevistas</small></label><input class="inp" id="pj_entrev"></div>
         </div>
         <div class="row" style="margin-top:6px"><button class="btn p" onclick="salvarProjeto()">Salvar projeto</button></div>
@@ -405,6 +431,26 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
     <div class="mb" id="detBody"></div>
     <div class="mf" id="detFoot"></div></div>
 </div>
+<!-- LOCAL -->
+<div class="modal" id="mLocal" onclick="if(event.target===this)fechar('mLocal')">
+  <div class="mbox" style="max-width:560px"><div class="mh"><h3 id="localTitle">Novo local</h3><button class="ibtn" onclick="fechar('mLocal')" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mb">
+      <div class="q"><label class="ql" for="l_nome">Nome do local <small>obrigatório</small></label><input class="inp" id="l_nome" placeholder="Ex.: Comunidade Limão, Fazenda X, área-controle Poconé"></div>
+      <div class="ig"><div class="q"><label class="ql" for="l_mun">Município</label><input class="inp" id="l_mun" list="dl_mun_locais"><datalist id="dl_mun_locais"><option value="Barão do Melgaço"><option value="Cáceres"><option value="Poconé"></datalist></div>
+      <div class="q"><label class="ql">Grupo de comparação</label><div class="opts" id="l_grupo"><button type="button" class="opt" data-v="Exposto à fumaça" onclick="pickLocalGrupo(this)"><i></i>Exposto à fumaça</button><button type="button" class="opt" data-v="Controle" onclick="pickLocalGrupo(this)"><i></i>Controle</button><button type="button" class="opt" data-v="Não definido" onclick="pickLocalGrupo(this)"><i></i>Não definido</button></div></div></div>
+      <div class="q"><label class="ql" for="l_desc">Descrição / acesso</label><textarea class="inp" id="l_desc" placeholder="Como chegar, contato local, distância da área queimada, observações"></textarea></div>
+      <div class="q"><label class="ql">Coordenadas do local</label><div class="row"><button type="button" class="btn sm" onclick="gpsLocal()">Capturar GPS</button><input class="inp" id="l_lat" placeholder="lat" style="max-width:130px" inputmode="decimal"><input class="inp" id="l_lon" placeholder="lon" style="max-width:130px" inputmode="decimal"></div></div>
+    </div>
+    <div class="mf"><button class="btn danger sm" id="l_del" onclick="excluirLocal()" style="margin-right:auto">Excluir</button><button class="btn" onclick="fechar('mLocal')">Cancelar</button><button class="btn p" onclick="salvarLocal()">Guardar local</button></div></div>
+</div>
+<!-- CÂMERA -->
+<div class="cam" id="cam">
+  <video id="camVideo" autoplay playsinline muted style="display:none"></video>
+  <img id="camPreview" alt="" style="display:none">
+  <div class="cam-top"><span id="camTitle">Câmera</span><button class="cam-ib" onclick="fecharCam()" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="cam-bot" id="camBotLive"><button class="cam-ib" onclick="trocarCam()" aria-label="Trocar câmera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button><button class="cam-shot" onclick="capturarCam()" aria-label="Capturar"></button><span style="width:50px"></span></div>
+  <div class="cam-bot" id="camBotPrev" style="display:none"><button class="btn" style="background:transparent;color:#fff" onclick="repetirCam()">Repetir</button><button class="btn p lg" onclick="usarCam()">Usar foto</button></div>
+</div>
 <!-- CONFIRM -->
 <div class="modal" id="mConf" onclick="if(event.target===this)fechar('mConf')">
   <div class="mbox" style="max-width:440px"><div class="mh"><h3 id="confTitle">Confirmar</h3></div>
@@ -422,14 +468,15 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
    AR-CAMPO — coleta offline de entrevistas: fumaça de queimadas e saúde
    Fonte única de dados: IndexedDB (entrevistas, anexos, rascunhos, projeto)
    ===================================================================== */
-const APP_VER='1.0.0';
-const DB_NAME='arcampo', DB_VER=1;
-let db=null, entrevistas=[], anexosMeta=[], projeto={}, editId=null, stepAtual=0, dirty=false, autosaveT=null, urlCache={};
+const APP_VER='1.1.0';
+const DB_NAME='arcampo', DB_VER=2;
+let db=null, locais=[], entrevistas=[], anexosMeta=[], projeto={}, editId=null, stepAtual=0, dirty=false, autosaveT=null, urlCache={};
 
 /* ---------- SCHEMA DO INSTRUMENTO (perguntas exatamente como no documento) ---------- */
 const SECS=[
  {id:'ident',num:'1',curto:'Identificação',title:'Identificação do participante',sub:'Dados básicos e contexto de residência',items:[
   {id:'codigo',label:'Código do participante',type:'code'},
+  {id:'local',label:'Local de pesquisa',type:'local',req:true},
   {id:'nome',label:'Nome',type:'text',req:true},
   {id:'sexo',label:'Sexo',type:'radio',opts:['Feminino','Masculino']},
   {id:'idade',label:'Idade',type:'number',unit:'anos'},
@@ -489,6 +536,11 @@ const SECS=[
  {id:'anexos',num:'7',curto:'Anexos',title:'Documentos e anexos',sub:'Termos assinados, fotos, gravação de voz e observações',anexos:true}
 ];
 const ITEMS=SECS.flatMap(s=>s.items||[]);
+/* Dados do projeto conforme o projeto de doutorado assinado (PPGCA/UNEMAT, 14/11/2025) */
+const PROJETO_PADRAO={titulo:'Mobilização e biomonitoramento de metais pesados provenientes da fumaça de incêndios florestais e seus efeitos na saúde respiratória de populações tradicionais do Pantanal',pesq:'Adryelle Lemes de Campos',orient:'Wilkinson Lopes Lázaro',inst:'PPGCA, UNEMAT, Campus Cáceres-MT',caae:'',entrev:'',equipe:'Adryelle Lemes de Campos: doutoranda, pesquisadora responsável\nWilkinson Lopes Lázaro: orientador\nIana Glatz: '};
+const localDe=id=>locais.find(l=>l.id===id);
+const localNome=id=>{const l=localDe(id);return l?l.nome:'';};
+const grupoCls=g=>g==='Exposto à fumaça'?'exp':g==='Controle'?'ctl':'nd';
 const ROTEIRO=SECS.find(s=>s.roteiro).grupos.flatMap(g=>g.qs);
 
 /* ---------- INDEXEDDB ---------- */
@@ -498,7 +550,8 @@ function openDB(){return new Promise((res,rej)=>{
     if(!d.objectStoreNames.contains('entrevistas'))d.createObjectStore('entrevistas',{keyPath:'id'});
     if(!d.objectStoreNames.contains('anexos')){const s=d.createObjectStore('anexos',{keyPath:'id'});s.createIndex('ent','entrevistaId',{unique:false});}
     if(!d.objectStoreNames.contains('rascunhos'))d.createObjectStore('rascunhos',{keyPath:'id'});
-    if(!d.objectStoreNames.contains('config'))d.createObjectStore('config',{keyPath:'k'});};
+    if(!d.objectStoreNames.contains('config'))d.createObjectStore('config',{keyPath:'k'});
+    if(!d.objectStoreNames.contains('locais'))d.createObjectStore('locais',{keyPath:'id'});};
   r.onsuccess=e=>{db=e.target.result;res(db)};r.onerror=()=>rej(r.error);});}
 function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);});}
 const dbAll=s=>new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)});
@@ -510,7 +563,8 @@ const dbAnexosDe=id=>new Promise((res,rej)=>{const r=db.transaction('anexos').ob
 async function carregarTudo(){
   entrevistas=(await dbAll('entrevistas')).sort((a,b)=>(b.atualizadoEm||'').localeCompare(a.atualizadoEm||''));
   const ax=await dbAll('anexos');anexosMeta=ax.map(a=>({id:a.id,entrevistaId:a.entrevistaId,tipo:a.tipo,nome:a.nome,mime:a.mime,tamanho:a.blob?a.blob.size:0,criadoEm:a.criadoEm,duracao:a.duracao||null}));
-  const pj=await dbGet('config','projeto');projeto=pj?pj.v:{pesq:'Adryelle Lemes de Campos',inst:'UNEMAT, Cáceres-MT'};
+  locais=(await dbAll('locais')).sort((a,b)=>a.nome.localeCompare(b.nome));
+  const pj=await dbGet('config','projeto');projeto=pj?pj.v:PROJETO_PADRAO;
 }
 
 /* ---------- UTIL ---------- */
@@ -533,7 +587,7 @@ function toggleOpt(el){el.classList.toggle('on');const c=el.querySelector('input
 /* ---------- NAVEGAÇÃO ---------- */
 async function entrar(){$('capa').style.display='none';$('app').style.display='block';go('painel');}
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
-  if(p==='painel')renderPainel();if(p==='lista')renderLista();if(p==='resultados')renderResultados();if(p==='arquivos')renderArquivos();if(p==='projeto')renderProjeto();
+  if(p==='painel')renderPainel();if(p==='lista')renderLista();if(p==='resultados')renderResultados();if(p==='arquivos')renderArquivos();if(p==='projeto')renderProjeto();if(p==='locais')renderLocais();
   if(p==='nova'&&!editId)novaEntrevista(true);window.scrollTo({top:0});}
 
 /* ---------- FORMULÁRIO ---------- */
@@ -554,9 +608,10 @@ function buildForm(data){
   renderAnexosForm();
 }
 function itensHTML(s){return '<div class="ig">'+s.items.map(it=>{
-  const w=it.type==='text'||it.type==='code'?'grid-column:1/-1;':'';
+  const w=it.type==='text'||it.type==='code'||it.type==='local'?'grid-column:1/-1;':'';
   let inner='';
   if(it.type==='code')inner=`<input class="inp" id="f_${it.id}" style="font-family:var(--mono);font-weight:600;max-width:220px"><div class="hint">Gerado automaticamente. Usado nas exportações sem nome.</div>`;
+  else if(it.type==='local')inner=`<div class="row"><select class="inp" id="f_${it.id}" style="flex:1;min-width:200px" onchange="localEscolhido()">${localOptions()}</select><button type="button" class="btn sm" onclick="abrirLocal()">+ Novo</button></div><div class="hint">Onde esta entrevista foi feita. Cadastre os locais na aba Locais.</div>`;
   else if(it.type==='text')inner=`<input class="inp" id="f_${it.id}" ${it.list?`list="dl_${it.list}"`:''}>${it.list?`<datalist id="dl_${it.list}"></datalist>`:''}`;
   else if(it.type==='number')inner=`<div class="row"><input class="inp" type="number" inputmode="numeric" min="0" id="f_${it.id}" style="max-width:150px"><span class="muted small">${it.unit||''}</span></div>`;
   else if(it.type==='date')inner=`<input class="inp" type="date" id="f_${it.id}" style="max-width:220px">`;
@@ -580,10 +635,10 @@ function anexosHTML(){return `
     <div class="alist" id="audList"></div>
     <div class="row" style="margin-top:10px"><label class="btn sm">Importar áudio do aparelho<input type="file" accept="audio/*" hidden onchange="addArquivos(this,'audio')"></label></div></div>
   <div class="att-block"><h4>Fotos <span class="badge gray" id="fotoCount">0</span></h4>
-    <div class="row"><label class="btn sm p">Tirar foto<input type="file" accept="image/*" capture="environment" hidden onchange="addFotos(this)"></label><label class="btn sm">Escolher da galeria<input type="file" accept="image/*" multiple hidden onchange="addFotos(this)"></label></div>
+    <div class="row"><button type="button" class="btn sm p" onclick="abrirCam('foto')">Abrir câmera</button><label class="btn sm">Enviar da galeria<input type="file" accept="image/*" multiple hidden onchange="addFotos(this)"></label></div>
     <div class="fotos" id="fotoGrid"></div></div>
   <div class="att-block"><h4>Documentos <span class="badge gray" id="docCount">0</span></h4>
-    <div class="row"><label class="btn sm p">Fotografar documento<input type="file" accept="image/*" capture="environment" hidden onchange="addArquivos(this,'documento')"></label><label class="btn sm">Anexar PDF ou imagem<input type="file" accept="application/pdf,image/*" multiple hidden onchange="addArquivos(this,'documento')"></label></div>
+    <div class="row"><button type="button" class="btn sm p" onclick="abrirCam('documento')">Fotografar documento</button><label class="btn sm">Anexar PDF ou imagem<input type="file" accept="application/pdf,image/*" multiple hidden onchange="addArquivos(this,'documento')"></label></div>
     <div class="alist" id="docList"></div></div>
   <div class="q" style="margin-top:6px"><label class="ql" for="f_entrevistador">Entrevistador(a)</label><input class="inp" id="f_entrevistador"></div>
   <div class="q"><label class="ql" for="f_obs">Observações do entrevistador</label><textarea class="inp" id="f_obs" placeholder="Contexto da entrevista, condições do dia, fumaça visível, etc."></textarea></div>
@@ -603,12 +658,15 @@ function lerItem(id){const it=ITEMS.find(x=>x.id===id);const el=$('f_'+id);if(!e
   if(it.type==='radio'){const o=el.querySelector('.opt.on');return o?o.dataset.v:'';}
   if(it.type==='check')return [...el.querySelectorAll('.opt.on')].map(o=>o.dataset.v);
   if(it.type==='number')return el.value===''?'':Number(el.value);return el.value.trim();}
+function localOptions(sel){return '<option value="">Selecione o local</option>'+locais.map(l=>`<option value="${l.id}" ${l.id===sel?'selected':''}>${esc(l.nome)}${l.municipio?' · '+esc(l.municipio):''}${l.grupo&&l.grupo!=='Não definido'?' ('+esc(l.grupo)+')':''}</option>`).join('');}
+function localEscolhido(){const l=localDe($('f_local').value);if(!l)return;if(!$('f_comunidade').value.trim())$('f_comunidade').value=l.nome;if(!$('f_municipio').value.trim()&&l.municipio)$('f_municipio').value=l.municipio;marcarDirty();}
 function lerForm(){const d=formData;d.codigo=$('f_codigo').value.trim()||d.codigo;d.resp={};ITEMS.forEach(it=>{if(it.type==='code')return;d.resp[it.id]=lerItem(it.id);});
   d.roteiro={};ROTEIRO.forEach(q=>d.roteiro[q[0]]=$('f_'+q[0]).value.trim());d.obs=$('f_obs').value.trim();d.entrevistador=$('f_entrevistador').value.trim();
   d.consent={};document.querySelectorAll('.att-block .opt[data-v]').forEach(o=>d.consent[o.dataset.v]=o.classList.contains('on'));return d;}
 function preencher(d){$('f_codigo').value=d.codigo||'';ITEMS.forEach(it=>{if(it.type==='code')return;const v=(d.resp||{})[it.id];const el=$('f_'+it.id);if(!el)return;
   if(it.type==='radio')el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===v));
   else if(it.type==='check')el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',Array.isArray(v)&&v.includes(o.dataset.v)));
+  else if(it.type==='local'){el.innerHTML=localOptions(v);}
   else el.value=v??'';});
   ROTEIRO.forEach(q=>$('f_'+q[0]).value=(d.roteiro||{})[q[0]]||'');$('f_obs').value=d.obs||'';$('f_entrevistador').value=d.entrevistador||'';
   document.querySelectorAll('.att-block .opt[data-v]').forEach(o=>o.classList.toggle('on',!!(d.consent||{})[o.dataset.v]));
@@ -624,6 +682,7 @@ function pegarGPS(){if(!navigator.geolocation)return toast('GPS indisponível ne
 async function salvarEntrevista(){
   const d=lerForm();const faltam=ITEMS.filter(i=>i.req&&!d.resp[i.id]);
   if(faltam.length){toast('Preencha: '+faltam.map(i=>i.label).join(', '),'err');irStep(0);return;}
+  d.localId=d.resp.local;
   const vazias=ITEMS.filter(i=>!i.showIf&&i.type!=='code'&&(d.resp[i.id]===''||(Array.isArray(d.resp[i.id])&&!d.resp[i.id].length))).length;
   const go_=async()=>{d.atualizadoEm=new Date().toISOString();delete d._novo;await dbPut('entrevistas',d);await dbDel('rascunhos',d.id);
     const i=entrevistas.findIndex(x=>x.id===d.id);if(i>=0)entrevistas[i]=d;else entrevistas.unshift(d);dirty=false;editId=null;toast('Entrevista '+d.codigo+' guardada','ok');go('lista');pararStreams();};
@@ -677,29 +736,30 @@ const valOf=(e,id)=>{const v=(e.resp||{})[id];return Array.isArray(v)?v:v===''||
 const contarAnexos=(id,t)=>anexosMeta.filter(a=>a.entrevistaId===id&&(!t||a.tipo===t)).length;
 function renderPainel(){const N=entrevistas.length;const coms=new Set(entrevistas.map(e=>e.resp?.comunidade).filter(Boolean));
   $('painelSub').textContent=projeto.titulo||'Projeto sem título. Preencha na aba Projeto.';
-  const kp=[['ember',N,'Entrevistas'],['smoke',coms.size,'Comunidades'],['air',anexosMeta.filter(a=>a.tipo==='audio').length,'Gravações'],['smoke',anexosMeta.filter(a=>a.tipo==='foto').length,'Fotos'],['smoke',anexosMeta.filter(a=>a.tipo==='documento').length,'Documentos'],['air',entrevistas.filter(e=>valOf(e,'coletaData')).length,'Amostras de urina']];
+  const kp=[['ember',N,'Entrevistas'],['smoke',locais.length,'Locais'],['air',anexosMeta.filter(a=>a.tipo==='audio').length,'Gravações'],['smoke',anexosMeta.filter(a=>a.tipo==='foto').length,'Fotos'],['smoke',anexosMeta.filter(a=>a.tipo==='documento').length,'Documentos'],['air',entrevistas.filter(e=>valOf(e,'coletaData')).length,'Amostras de urina']];
   $('kpis').innerHTML=kp.map(k=>`<div class="kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
   $('ultimas').innerHTML=N?entrevistas.slice(0,5).map(e=>itemHTML(e)).join(''):'<div class="empty"><div class="ic">🗒️</div><h4>Nenhuma entrevista</h4><p class="small">Toque em "Nova entrevista" para começar.</p></div>';
-  const porCom={};entrevistas.forEach(e=>{const c=e.resp?.comunidade||'(sem comunidade)';porCom[c]=(porCom[c]||0)+1});
-  $('porComunidade').innerHTML=N?barras(Object.entries(porCom).sort((a,b)=>b[1]-a[1]),N):'<p class="small muted">Sem dados ainda.</p>';
+  const porLoc={};entrevistas.forEach(e=>{const c=localNome(e.resp?.local)||'(sem local)';porLoc[c]=(porLoc[c]||0)+1});
+  $('porComunidade').innerHTML=N?barras(Object.entries(porLoc).sort((a,b)=>b[1]-a[1]),N):'<p class="small muted">Sem dados ainda.</p>';
   const draft=entrevistas.length;$('seguranca').innerHTML=`Dados guardados no IndexedDB deste aparelho. <span id="segEspaco"></span><br>Última entrevista guardada: <b>${N?fmtDt(entrevistas[0].atualizadoEm):'—'}</b>. Exporte o pacote .zip ao fim de cada dia de campo.`;atualizarEspaco();}
 function itemHTML(e){const ini=(e.resp?.nome||'?').split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
   return `<div class="item" onclick="verEntrevista('${e.id}')"><div class="av">${esc(ini)}</div><div class="bd"><div class="t">${esc(e.resp?.nome||'Sem nome')} <span class="badge ember" style="margin-left:6px">${esc(e.codigo)}</span></div>
-  <div class="m"><span>${esc(e.resp?.comunidade||'—')}${e.resp?.municipio?' · '+esc(e.resp.municipio):''}</span><span>${e.resp?.sexo||''}${e.resp?.idade?' · '+e.resp.idade+' anos':''}</span><span>${fmtDt(e.atualizadoEm)}</span></div></div>
+  <div class="m"><span>${localNome(e.resp?.local)?'<b>'+esc(localNome(e.resp.local))+'</b> · ':''}${esc(e.resp?.comunidade||'—')}${e.resp?.municipio?' · '+esc(e.resp.municipio):''}</span><span>${e.resp?.sexo||''}${e.resp?.idade?' · '+e.resp.idade+' anos':''}</span><span>${fmtDt(e.atualizadoEm)}</span></div></div>
   <div class="att">${contarAnexos(e.id,'audio')?`<span class="att-pill">🎙 ${contarAnexos(e.id,'audio')}</span>`:''}${contarAnexos(e.id,'foto')?`<span class="att-pill">📷 ${contarAnexos(e.id,'foto')}</span>`:''}${contarAnexos(e.id,'documento')?`<span class="att-pill">📄 ${contarAnexos(e.id,'documento')}</span>`:''}</div></div>`;}
 
 /* ---------- LISTA ---------- */
 function popSelects(){const coms=[...new Set(entrevistas.map(e=>e.resp?.comunidade).filter(Boolean))].sort(),muns=[...new Set(entrevistas.map(e=>e.resp?.municipio).filter(Boolean))].sort();
   [['fCom',coms,'Todas as comunidades'],['rCom',coms,'Todas as comunidades'],['fMun',muns,'Todos os municípios'],['rMun',muns,'Todos os municípios']].forEach(([id,arr,lb])=>{const s=$(id);const v=s.value;s.innerHTML=`<option value="">${lb}</option>`+arr.map(c=>`<option>${esc(c)}</option>`).join('');s.value=v;});
+  [['fLocal','Todos os locais'],['rLocal','Todos os locais'],['aLocal','Todos os locais']].forEach(([id,lb])=>{const s=$(id);const v=s.value;s.innerHTML=`<option value="">${lb}</option>`+locais.map(l=>`<option value="${l.id}">${esc(l.nome)}</option>`).join('');s.value=v;});
   const s=$('aEnt');const v=s.value;s.innerHTML='<option value="">Todas as entrevistas</option>'+entrevistas.map(e=>`<option value="${e.id}">${esc(e.codigo)} · ${esc(e.resp?.nome||'')}</option>`).join('');s.value=v;}
-function renderLista(){popSelects();const q=$('fBusca').value.toLowerCase(),c=$('fCom').value,m=$('fMun').value;
-  const arr=entrevistas.filter(e=>(!c||e.resp?.comunidade===c)&&(!m||e.resp?.municipio===m)&&(!q||[e.codigo,e.resp?.nome,e.resp?.comunidade,e.resp?.municipio].join(' ').toLowerCase().includes(q)));
+function renderLista(){popSelects();const q=$('fBusca').value.toLowerCase(),c=$('fCom').value,m=$('fMun').value,lc=$('fLocal').value;
+  const arr=entrevistas.filter(e=>(!lc||e.resp?.local===lc)&&(!c||e.resp?.comunidade===c)&&(!m||e.resp?.municipio===m)&&(!q||[e.codigo,e.resp?.nome,e.resp?.comunidade,e.resp?.municipio,localNome(e.resp?.local)].join(' ').toLowerCase().includes(q)));
   $('listaSub').textContent=`${arr.length} de ${entrevistas.length} entrevista(s)`;
   $('lista').innerHTML=arr.length?arr.map(itemHTML).join(''):'<div class="empty"><div class="ic">🔍</div><h4>Nada encontrado</h4><p class="small">Ajuste a busca ou os filtros.</p></div>';}
 
 /* ---------- FICHA / DETALHE ---------- */
 function fichaHTML(e,opts={}){const r=e.resp||{};const linha=(k,v,long)=>`<div class="fr"><span class="k">${esc(k)}</span><span class="v ${v==null||v===''||(Array.isArray(v)&&!v.length)?'vazio':''} ${long?'long':''}">${v==null||v===''||(Array.isArray(v)&&!v.length)?'—':esc(Array.isArray(v)?v.join(', '):v)}</span></div>`;
-  let h='';SECS.filter(s=>s.items).forEach(s=>{h+=`<div class="ficha-sec"><h4>${s.num}. ${esc(s.title)}</h4>`+s.items.map(it=>{if(it.type==='code')return linha('Código',e.codigo);if(it.id==='nome'&&opts.anon)return linha('Nome','(omitido)');if(it.showIf&&r[it.showIf[0]]!==it.showIf[1])return '';
+  let h='';SECS.filter(s=>s.items).forEach(s=>{h+=`<div class="ficha-sec"><h4>${s.num}. ${esc(s.title)}</h4>`+s.items.map(it=>{if(it.type==='code')return linha('Código',e.codigo);if(it.type==='local'){const l=localDe(r.local);return linha('Local de pesquisa',l?l.nome+(l.municipio?' · '+l.municipio:'')+(l.grupo?' · '+l.grupo:''):'');}if(it.id==='nome'&&opts.anon)return linha('Nome','(omitido)');if(it.showIf&&r[it.showIf[0]]!==it.showIf[1])return '';
     let v=r[it.id];if(it.type==='date'&&v)v=v.split('-').reverse().join('/');if(it.type==='number'&&v!==''&&v!=null)v=v+(it.unit?' '+it.unit:'');return linha(it.label,v);}).join('')+'</div>';});
   const sr=SECS.find(s=>s.roteiro);h+=`<div class="ficha-sec"><h4>6. Roteiro semiestruturado</h4>`+sr.grupos.map(g=>`<div style="font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px">${esc(g.t)}</div>`+g.qs.map(q=>linha(q[1],(e.roteiro||{})[q[0]],true)).join('')).join('')+'</div>';
   const c=e.consent||{};h+=`<div class="ficha-sec"><h4>7. Consentimento e contexto</h4>${linha('TCLE assinado',c.tcle?'Sim':'Não')}${linha('Termo de imagem e som de voz',c.imagem?'Sim':'Não')}${linha('Autorizou gravação',c.gravacao?'Sim':'Não')}${linha('Entrevistador(a)',e.entrevistador)}${linha('GPS',e.gps?`${e.gps.lat.toFixed(5)}, ${e.gps.lon.toFixed(5)} (±${Math.round(e.gps.acc)} m)`:'')}${linha('Observações',e.obs,true)}${linha('Registrado em',fmtDt(e.criadoEm))}${linha('Atualizado em',fmtDt(e.atualizadoEm))}</div>`;
@@ -724,9 +784,11 @@ function imprimirResultados(){if(!entrevistas.length)return toast('Nenhuma entre
 function barras(pares,N,cls){return pares.map(([lb,n])=>`<div class="bar-row"><span class="lb" title="${esc(lb)}">${esc(lb)}</span><div class="tr"><i class="${cls||''}" style="width:${N?100*n/N:0}%"></i></div><span class="v">${n} · ${pct(n,N)}</span></div>`).join('');}
 function freq(arr,id,opts){const c={};opts.forEach(o=>c[o]=0);let semResp=0;arr.forEach(e=>{const v=valOf(e,id);if(v==null||(Array.isArray(v)&&!v.length)){semResp++;return;}(Array.isArray(v)?v:[v]).forEach(x=>{c[x]=(c[x]||0)+1});});return {c,semResp};}
 function numStat(arr,id){const v=arr.map(e=>valOf(e,id)).filter(x=>typeof x==='number'&&!isNaN(x));if(!v.length)return null;v.sort((a,b)=>a-b);const m=v.reduce((a,b)=>a+b,0)/v.length;const med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;return {n:v.length,media:m,mediana:med,min:v[0],max:v[v.length-1]};}
-function renderResultados(){popSelects();const c=$('rCom').value,m=$('rMun').value,s=$('rSexo').value;
-  const arr=entrevistas.filter(e=>(!c||e.resp?.comunidade===c)&&(!m||e.resp?.municipio===m)&&(!s||e.resp?.sexo===s));const N=arr.length;
+function renderResultados(){popSelects();const c=$('rCom').value,m=$('rMun').value,s=$('rSexo').value,lc=$('rLocal').value,modo=$('rModo').value;
+  $('rLocal').disabled=modo!=='geral';
+  const arr=entrevistas.filter(e=>(modo!=='geral'||!lc||e.resp?.local===lc)&&(!c||e.resp?.comunidade===c)&&(!m||e.resp?.municipio===m)&&(!s||e.resp?.sexo===s));const N=arr.length;
   if(!N){$('resultados').innerHTML='<div class="empty"><div class="ic">📊</div><h4>Sem dados para este recorte</h4><p class="small">Registre entrevistas ou altere os filtros.</p></div>';return;}
+  if(modo!=='geral'){$('resultados').innerHTML=renderComparacao(arr,modo);return;}
   let h=`<div class="grid kpis" style="margin-bottom:16px"><div class="kpi ember"><b>${N}</b><span>Entrevistados</span></div>`;
   ['idade','tempoResidencia','cigarros'].forEach(id=>{const st=numStat(arr,id);const it=ITEMS.find(x=>x.id===id);const curto={idade:'Idade média',tempoResidencia:'Residência média (anos)',cigarros:'Cigarros/dia (média)'};h+=`<div class="kpi smoke"><b>${st?st.media.toFixed(1):'—'}</b><span>${curto[id]} · n=${st?st.n:0}</span></div>`;});h+='</div>';
   h+='<div class="grid2">';
@@ -741,12 +803,12 @@ function renderResultados(){popSelects();const c=$('rCom').value,m=$('rMun').val
   h+=`<tr><td class="muted">Entrevistados (n)</td>${fe.opts.map(o=>`<td class="n">${nPorFe[o]}</td>`).join('')}<td class="n">${N}</td></tr>`;
   si.opts.forEach(sy=>{let tot=0;h+=`<tr><td>${esc(sy)}</td>`+fe.opts.map(o=>{const n=arr.filter(e=>valOf(e,'freqExposicao')===o&&(valOf(e,'sintomas')||[]).includes(sy)).length;tot+=n;return `<td class="n">${n}${nPorFe[o]?' <span class="muted">('+pct(n,nPorFe[o])+')</span>':''}</td>`;}).join('')+`<td class="n">${tot}</td></tr>`;});
   h+='</table></div></div></div>';
-  const porCom={};arr.forEach(e=>{const k=e.resp?.comunidade||'(sem comunidade)';porCom[k]=(porCom[k]||0)+1});
-  h+=`<div class="card"><h3>Entrevistas por comunidade</h3>${barras(Object.entries(porCom).sort((a,b)=>b[1]-a[1]),N,'smoke')}</div>`;
+  const porLoc={};arr.forEach(e=>{const k=localNome(e.resp?.local)||'(sem local)';porLoc[k]=(porLoc[k]||0)+1});
+  h+=`<div class="card"><h3>Entrevistas por local de pesquisa</h3>${barras(Object.entries(porLoc).sort((a,b)=>b[1]-a[1]),N,'smoke')}<p class="tiny muted" style="margin-top:8px">Para ver cada pergunta lado a lado por local ou por grupo exposto × controle, use o seletor "Comparar" acima.</p></div>`;
   $('resultados').innerHTML=h;}
 
 /* ---------- ARQUIVOS ---------- */
-async function renderArquivos(){popSelects();const t=$('aTipo').value,en=$('aEnt').value;const arr=anexosMeta.filter(a=>(!t||a.tipo===t)&&(!en||a.entrevistaId===en)).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
+async function renderArquivos(){popSelects();const t=$('aTipo').value,en=$('aEnt').value,lc=$('aLocal').value;const arr=anexosMeta.filter(a=>(!t||a.tipo===t)&&(!en||a.entrevistaId===en)&&(!lc||entrevistas.find(e=>e.id===a.entrevistaId)?.resp?.local===lc)).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
   const tot=anexosMeta.reduce((s,a)=>s+a.tamanho,0);
   if(!arr.length){$('arquivos').innerHTML=`<div class="empty"><div class="ic">📁</div><h4>Nenhum arquivo</h4><p class="small">Fotos, gravações e documentos aparecem aqui conforme forem anexados nas entrevistas.</p></div>`;return;}
   const porEnt={};arr.forEach(a=>{(porEnt[a.entrevistaId]=porEnt[a.entrevistaId]||[]).push(a)});
@@ -759,12 +821,13 @@ async function renderArquivos(){popSelects();const t=$('aTipo').value,en=$('aEnt
 /* ---------- EXPORTAÇÃO ---------- */
 const anon=()=>$('expAnon').checked;
 function linhaCSV(e,anonimo){const r=e.resp||{};const row={codigo:e.codigo,nome:anonimo?'':(r.nome||''),entrevistador:e.entrevistador||'',registrado_em:e.criadoEm||'',atualizado_em:e.atualizadoEm||''};
-  ITEMS.forEach(it=>{if(it.type==='code'||it.id==='nome')return;const v=r[it.id];row[it.id]=Array.isArray(v)?v.join(' | '):(v??'');});
+  const l=localDe(r.local);row.local=l?l.nome:'';row.local_municipio=l?l.municipio||'':'';row.local_grupo=l?l.grupo||'':'';
+  ITEMS.forEach(it=>{if(it.type==='code'||it.id==='nome'||it.type==='local')return;const v=r[it.id];row[it.id]=Array.isArray(v)?v.join(' | '):(v??'');});
   ROTEIRO.forEach(q=>row[q[0]]=(e.roteiro||{})[q[0]]||'');const c=e.consent||{};row.tcle=c.tcle?'Sim':'Não';row.termo_imagem_voz=c.imagem?'Sim':'Não';row.autorizou_gravacao=c.gravacao?'Sim':'Não';
   row.gps_lat=e.gps?e.gps.lat:'';row.gps_lon=e.gps?e.gps.lon:'';row.gps_precisao_m=e.gps?Math.round(e.gps.acc):'';row.observacoes=e.obs||'';
   row.n_fotos=contarAnexos(e.id,'foto');row.n_audios=contarAnexos(e.id,'audio');row.n_documentos=contarAnexos(e.id,'documento');return row;}
 function csvTexto(anonimo){if(!entrevistas.length)return null;const rows=entrevistas.map(e=>linhaCSV(e,anonimo));const cols=Object.keys(rows[0]);const q=v=>{const s=String(v??'').replace(/"/g,'""');return /[;"\n\r]/.test(s)?`"${s}"`:s;};return '\ufeff'+cols.join(';')+'\r\n'+rows.map(r=>cols.map(c=>q(r[c])).join(';')).join('\r\n');}
-function dadosJSON(anonimo){return {app:'AR-CAMPO',versao:APP_VER,exportadoEm:new Date().toISOString(),projeto,anonimo,n:entrevistas.length,entrevistas:entrevistas.map(e=>{const x=JSON.parse(JSON.stringify(e));if(anonimo&&x.resp)x.resp.nome='';x.anexos=anexosMeta.filter(a=>a.entrevistaId===e.id).map(a=>({id:a.id,tipo:a.tipo,nome:a.nome,mime:a.mime,tamanho:a.tamanho,duracao:a.duracao,criadoEm:a.criadoEm}));return x;})};}
+function dadosJSON(anonimo){return {app:'AR-CAMPO',versao:APP_VER,exportadoEm:new Date().toISOString(),projeto,locais,anonimo,n:entrevistas.length,entrevistas:entrevistas.map(e=>{const x=JSON.parse(JSON.stringify(e));if(anonimo&&x.resp)x.resp.nome='';x.anexos=anexosMeta.filter(a=>a.entrevistaId===e.id).map(a=>({id:a.id,tipo:a.tipo,nome:a.nome,mime:a.mime,tamanho:a.tamanho,duracao:a.duracao,criadoEm:a.criadoEm}));return x;})};}
 function exportarCSV(){const t=csvTexto(anon());if(!t)return toast('Nenhuma entrevista para exportar','err');download(`arcampo_${hoje()}.csv`,new Blob([t],{type:'text/csv;charset=utf-8'}));toast('CSV gerado','ok');}
 const hoje=()=>new Date().toISOString().slice(0,10);
 async function exportarJSON(completo){if(!entrevistas.length)return toast('Nenhuma entrevista para exportar','err');const d=dadosJSON(completo?false:anon());
@@ -773,7 +836,8 @@ async function exportarJSON(completo){if(!entrevistas.length)return toast('Nenhu
 const blobB64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(b);});
 function b64Blob(b64,mime){const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime});}
 async function importarBackup(input){const f=input.files[0];input.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.entrevistas)throw new Error('Arquivo sem entrevistas');
-  let nE=0,nA=0;for(const e of d.entrevistas){if(entrevistas.find(x=>x.id===e.id))continue;const x={...e};delete x.anexos;await dbPut('entrevistas',x);entrevistas.push(x);nE++;}
+  let nE=0,nA=0;if(d.locais)for(const l of d.locais){if(locais.find(x=>x.id===l.id))continue;await dbPut('locais',l);locais.push(l);}
+  for(const e of d.entrevistas){if(entrevistas.find(x=>x.id===e.id))continue;const x={...e};delete x.anexos;await dbPut('entrevistas',x);entrevistas.push(x);nE++;}
   if(d.arquivos)for(const a of d.arquivos){if(anexosMeta.find(x=>x.id===a.id))continue;const blob=b64Blob(a.base64,a.mime);const item={id:a.id,entrevistaId:a.entrevistaId,tipo:a.tipo,nome:a.nome,mime:a.mime,duracao:a.duracao,criadoEm:a.criadoEm,blob};await dbPut('anexos',item);anexosMeta.push({...item,blob:undefined,tamanho:blob.size});nA++;}
   entrevistas.sort((a,b)=>(b.atualizadoEm||'').localeCompare(a.atualizadoEm||''));$('impHint').textContent=`Restaurado: ${nE} entrevista(s) e ${nA} anexo(s) novos.`;toast(`${nE} entrevista(s) e ${nA} anexo(s) restaurados`,'ok');renderPainel();atualizarEspaco();}catch(e){console.error(e);toast('Falha ao restaurar: '+e.message,'err');}}
 /* ZIP (método store, sem compressão, sem biblioteca externa) */
@@ -792,15 +856,61 @@ async function exportarZip(soId){const lista=soId?entrevistas.filter(e=>e.id===s
   for(const e of lista){const pasta=safe(e.codigo)+'/';const ficha=fichaTexto(e);entries.push({name:pasta+'ficha.txt',data:enc.encode(ficha)});const ax=await dbAnexosDe(e.id);for(const a of ax){entries.push({name:pasta+a.tipo+'s/'+a.nome,data:new Uint8Array(await a.blob.arrayBuffer())});}}
   const blob=zipar(entries);download(`arcampo_${soId?safe(lista[0].codigo):'pacote'}_${hoje()}.zip`,blob);toast(`Pacote gerado (${fmtB(blob.size)})`,'ok');}
 function fichaTexto(e){const r=e.resp||{};let t=`AR-CAMPO · FICHA ${e.codigo}\n${projeto.titulo||''}\nRegistrado: ${fmtDt(e.criadoEm)} · Atualizado: ${fmtDt(e.atualizadoEm)} · Entrevistador(a): ${e.entrevistador||'-'}\n\n`;
-  SECS.filter(s=>s.items).forEach(s=>{t+=`== ${s.num}. ${s.title} ==\n`;s.items.forEach(it=>{if(it.type==='code')return;const v=r[it.id];t+=`${it.label}: ${Array.isArray(v)?v.join(', ')||'-':(v===''||v==null?'-':v)}\n`;});t+='\n';});
+  SECS.filter(s=>s.items).forEach(s=>{t+=`== ${s.num}. ${s.title} ==\n`;s.items.forEach(it=>{if(it.type==='code')return;const v=it.type==='local'?localNome(r[it.id]):r[it.id];t+=`${it.label}: ${Array.isArray(v)?v.join(', ')||'-':(v===''||v==null?'-':v)}\n`;});t+='\n';});
   t+='== 6. Roteiro semiestruturado ==\n';ROTEIRO.forEach(q=>t+=`${q[1]}\n  ${(e.roteiro||{})[q[0]]||'-'}\n`);const c=e.consent||{};t+=`\nTCLE: ${c.tcle?'Sim':'Não'} · Termo imagem/voz: ${c.imagem?'Sim':'Não'} · Gravação autorizada: ${c.gravacao?'Sim':'Não'}\nGPS: ${e.gps?e.gps.lat+', '+e.gps.lon:'-'}\nObservações: ${e.obs||'-'}\n`;return t;}
 function apagarTudo(){confirmar('Apagar tudo?',`<p class="small">Todas as <b>${entrevistas.length} entrevistas</b> e <b>${anexosMeta.length} anexos</b> serão apagados deste aparelho. Antes, exporte o pacote .zip. Digite APAGAR para confirmar:</p><input class="inp" id="confTxt" style="margin-top:10px">`,async()=>{if($('confTxt').value!=='APAGAR')return toast('Confirmação incorreta','err');
   for(const s of ['entrevistas','anexos','rascunhos'])await tx(s,'readwrite',st=>st.clear());entrevistas=[];anexosMeta=[];Object.values(urlCache).forEach(u=>URL.revokeObjectURL(u));urlCache={};renderPainel();toast('Tudo apagado');atualizarEspaco();});}
 
 /* ---------- PROJETO ---------- */
-function renderProjeto(){['titulo','pesq','orient','inst','caae','entrev'].forEach(k=>$('pj_'+k).value=projeto[k]||'');$('verInfo').textContent='Versão '+APP_VER;}
-async function salvarProjeto(){['titulo','pesq','orient','inst','caae','entrev'].forEach(k=>projeto[k]=$('pj_'+k).value.trim());await dbPut('config',{k:'projeto',v:projeto});renderCapa();toast('Projeto guardado','ok');}
-function renderCapa(){const f=(k,l)=>`<div><b>${l}</b><span class="${projeto[k]?'':'vazio'}">${projeto[k]?esc(projeto[k]):'não informado'}</span></div>`;$('capaMeta').innerHTML=f('titulo','Projeto')+f('pesq','Pesquisa')+f('orient','Orientação')+f('inst','Instituição');}
+function renderProjeto(){['titulo','pesq','orient','inst','caae','entrev','equipe'].forEach(k=>$('pj_'+k).value=projeto[k]||'');$('verInfo').textContent='Versão '+APP_VER;}
+async function salvarProjeto(){['titulo','pesq','orient','inst','caae','entrev','equipe'].forEach(k=>projeto[k]=$('pj_'+k).value.trim());await dbPut('config',{k:'projeto',v:projeto});renderCapa();toast('Projeto guardado','ok');}
+function renderCapa(){const f=(k,l)=>`<div><b>${l}</b><span class="${projeto[k]?'':'vazio'}">${projeto[k]?esc(projeto[k]):'não informado'}</span></div>`;const eq=(projeto.equipe||'').split('\n').map(x=>x.trim()).filter(Boolean);$('capaMeta').innerHTML=f('titulo','Projeto')+f('pesq','Pesquisa')+f('orient','Orientação')+(eq.length?`<div><b>Equipe</b><span>${eq.map(esc).join('<br>')}</span></div>`:'')+f('inst','Instituição');}
+
+/* ---------- LOCAIS ---------- */
+let localEdit=null;
+function renderLocais(){const box=$('locaisLista');if(!locais.length){box.innerHTML='<div class="empty"><div class="ic">📍</div><h4>Nenhum local cadastrado</h4><p class="small">Cadastre cada comunidade, fazenda ou área-controle onde as entrevistas serão feitas. Assim dá para comparar um local com outro.</p></div>';return;}
+  box.innerHTML='<div class="ilist">'+locais.map(l=>{const n=entrevistas.filter(e=>e.resp?.local===l.id).length;return `<div class="item" onclick="abrirLocal('${l.id}')"><div class="av" style="background:var(--smoke-soft);color:var(--smoke)">${n}</div><div class="bd"><div class="t">${esc(l.nome)} <span class="grp ${grupoCls(l.grupo)}" style="margin-left:6px">${esc(l.grupo||'Não definido')}</span></div><div class="m"><span>${esc(l.municipio||'—')}</span><span>${n} entrevista(s)</span>${l.lat?`<span>${(+l.lat).toFixed(4)}, ${(+l.lon).toFixed(4)}</span>`:''}</div>${l.desc?`<div class="tiny muted" style="margin-top:4px">${esc(l.desc)}</div>`:''}</div><div class="att"><button class="btn sm" onclick="event.stopPropagation();$('fLocal').value='${l.id}';go('lista');renderLista()">Ver</button></div></div>`;}).join('')+'</div>';}
+function abrirLocal(id){localEdit=id||null;const l=id?localDe(id):{};$('localTitle').textContent=id?'Editar local':'Novo local';$('l_nome').value=l.nome||'';$('l_mun').value=l.municipio||'';$('l_desc').value=l.desc||'';$('l_lat').value=l.lat??'';$('l_lon').value=l.lon??'';
+  document.querySelectorAll('#l_grupo .opt').forEach(o=>o.classList.toggle('on',o.dataset.v===(l.grupo||'Não definido')));$('l_del').style.display=id?'':'none';abrir('mLocal');setTimeout(()=>$('l_nome').focus(),80);}
+function pickLocalGrupo(el){document.querySelectorAll('#l_grupo .opt').forEach(o=>o.classList.remove('on'));el.classList.add('on');}
+function gpsLocal(){if(!navigator.geolocation)return toast('GPS indisponível','err');toast('Obtendo posição…');navigator.geolocation.getCurrentPosition(p=>{$('l_lat').value=p.coords.latitude.toFixed(6);$('l_lon').value=p.coords.longitude.toFixed(6);toast('Posição capturada','ok');},e=>toast('GPS: '+e.message,'err'),{enableHighAccuracy:true,timeout:15000});}
+async function salvarLocal(){const nome=$('l_nome').value.trim();if(!nome)return toast('Informe o nome do local','err');const g=document.querySelector('#l_grupo .opt.on');
+  const l={id:localEdit||uid(),nome,municipio:$('l_mun').value.trim(),grupo:g?g.dataset.v:'Não definido',desc:$('l_desc').value.trim(),lat:$('l_lat').value?+$('l_lat').value:null,lon:$('l_lon').value?+$('l_lon').value:null,criadoEm:localEdit?localDe(localEdit).criadoEm:new Date().toISOString()};
+  await dbPut('locais',l);const i=locais.findIndex(x=>x.id===l.id);if(i>=0)locais[i]=l;else locais.push(l);locais.sort((a,b)=>a.nome.localeCompare(b.nome));fechar('mLocal');toast('Local guardado','ok');renderLocais();
+  const sel=$('f_local');if(sel&&$('p-nova').classList.contains('on')){sel.innerHTML=localOptions(localEdit?sel.value:l.id);if(!localEdit)localEscolhido();}localEdit=null;}
+function excluirLocal(){const l=localDe(localEdit);const n=entrevistas.filter(e=>e.resp?.local===l.id).length;if(n)return toast(`Há ${n} entrevista(s) neste local. Mova-as antes de excluir.`,'err');
+  confirmar('Excluir local?',`<p class="small"><b>${esc(l.nome)}</b> será removido.</p>`,async()=>{await dbDel('locais',l.id);locais=locais.filter(x=>x.id!==l.id);fechar('mLocal');renderLocais();toast('Local excluído');});}
+
+/* ---------- CÂMERA DENTRO DO APP ---------- */
+let cam={stream:null,facing:'environment',tipo:'foto',blob:null};
+async function abrirCam(tipo){cam.tipo=tipo;$('camTitle').textContent=tipo==='documento'?'Fotografar documento':'Foto';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Câmera indisponível neste navegador. Use "Enviar da galeria".','err');return;}
+  $('cam').classList.add('open');repetirCam();await ligarCam();}
+async function ligarCam(){desligarCam();try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cam.facing},width:{ideal:2048},height:{ideal:1536}},audio:false});const v=$('camVideo');v.srcObject=cam.stream;v.style.display='';await v.play().catch(()=>{});}
+  catch(e){console.error(e);fecharCam();toast('Não foi possível abrir a câmera. Use "Enviar da galeria".','err');}}
+function desligarCam(){if(cam.stream){cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;}}
+async function trocarCam(){cam.facing=cam.facing==='environment'?'user':'environment';await ligarCam();}
+function capturarCam(){const v=$('camVideo');if(!v.videoWidth)return toast('Câmera ainda carregando','err');const c=document.createElement('canvas');const max=1800;const r=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*r);c.height=Math.round(v.videoHeight*r);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  c.toBlob(b=>{cam.blob=b;const img=$('camPreview');img.src=URL.createObjectURL(b);img.style.display='';v.style.display='none';$('camBotLive').style.display='none';$('camBotPrev').style.display='';},'image/jpeg',.85);}
+function repetirCam(){cam.blob=null;$('camPreview').style.display='none';$('camVideo').style.display='';$('camBotLive').style.display='';$('camBotPrev').style.display='none';}
+async function usarCam(){if(!cam.blob)return;const t=cam.tipo;const nome=`${safe(formData.codigo)}_${t}_${Date.now().toString(36)}.jpg`;await guardarAnexo({tipo:t,nome,mime:'image/jpeg',blob:cam.blob});toast(t==='documento'?'Documento guardado':'Foto guardada','ok');repetirCam();/* continua na câmera para a próxima foto */}
+function fecharCam(){desligarCam();$('cam').classList.remove('open');cam.blob=null;}
+
+/* ---------- COMPARAÇÃO ENTRE LOCAIS / GRUPOS ---------- */
+function renderComparacao(arr,modo){
+  const grupos=modo==='grupo'?['Exposto à fumaça','Controle'].map(g=>({k:g,nome:g,cls:grupoCls(g),arr:arr.filter(e=>localDe(e.resp?.local)?.grupo===g)})):locais.map(l=>({k:l.id,nome:l.nome,cls:grupoCls(l.grupo),arr:arr.filter(e=>e.resp?.local===l.id)})).filter(g=>g.arr.length);
+  if(grupos.length<2)return `<div class="empty"><div class="ic">⚖️</div><h4>Comparação precisa de pelo menos dois ${modo==='grupo'?'grupos com entrevistas (exposto e controle)':'locais com entrevistas'}</h4><p class="small">${modo==='grupo'?'Defina o grupo de cada local na aba Locais.':'Cadastre locais e vincule as entrevistas a eles.'}</p></div>`;
+  const semLocal=arr.filter(e=>!localDe(e.resp?.local)).length,semGrupo=modo==='grupo'?arr.filter(e=>{const g=localDe(e.resp?.local)?.grupo;return g!=='Exposto à fumaça'&&g!=='Controle';}).length:0;
+  let h=`<div class="grid kpis" style="margin-bottom:16px">${grupos.map(g=>`<div class="kpi"><b style="color:${g.cls==='exp'?'var(--ember)':g.cls==='ctl'?'var(--air)':'var(--smoke)'}">${g.arr.length}</b><span>${esc(g.nome)}</span></div>`).join('')}</div>`;
+  if(semLocal||semGrupo)h+=`<div class="warnbox" style="margin-bottom:16px">${semLocal?semLocal+' entrevista(s) sem local não entram na comparação. ':''}${semGrupo?semGrupo+' entrevista(s) em locais com grupo "Não definido" ficam de fora.':''}</div>`;
+  const cell=(g,it,o)=>{const {c,semResp}=freq(g.arr,it.id,it.opts);const n=g.arr.length-semResp;return `<td class="n">${c[o]||0}<span class="muted"> (${pct(c[o]||0,n)})</span></td>`;};
+  SECS.filter(x=>x.items).forEach(sec=>{const its=sec.items.filter(it=>it.type==='radio'||it.type==='check');if(!its.length)return;
+    h+=`<div class="card"><h3>${sec.num}. ${esc(sec.title)}</h3><div class="cmp"><table class="tb"><tr><th>Pergunta / resposta</th>${grupos.map(g=>`<th><span class="grp ${g.cls}">${esc(g.nome)}</span></th>`).join('')}</tr>`;
+    its.forEach(it=>{h+=`<tr><td colspan="${grupos.length+1}" style="background:var(--soft);font-weight:700;font-size:12.5px">${esc(it.label)}${it.type==='check'?' <span class="tiny muted">múltipla</span>':''}</td></tr>`;it.opts.forEach(o=>{h+=`<tr><td>${esc(o)}</td>${grupos.map(g=>cell(g,it,o)).join('')}</tr>`;});});
+    h+='</table></div><p class="tiny muted" style="margin-top:8px">Percentual sobre quem respondeu a pergunta em cada coluna. Contagens descritivas, sem teste estatístico.</p></div>';});
+  h+=`<div class="card"><h3>Variáveis numéricas</h3><div class="cmp"><table class="tb"><tr><th>Variável</th>${grupos.map(g=>`<th>${esc(g.nome)}</th>`).join('')}</tr>`;
+  ['idade','tempoResidencia','cigarros'].forEach(id=>{const it=ITEMS.find(x=>x.id===id);h+=`<tr><td>${esc(it.label)} <span class="tiny muted">${it.unit}</span></td>${grupos.map(g=>{const st=numStat(g.arr,id);return `<td class="n">${st?`${st.media.toFixed(1)} <span class="muted">(med ${st.mediana}, ${st.min} a ${st.max}, n=${st.n})</span>`:'—'}</td>`;}).join('')}</tr>`;});
+  h+='</table></div></div>';return h;}
 
 /* ---------- INFRA: rede, espaço, rascunhos, SW ---------- */
 function rede(){const p=$('pillNet');const on=navigator.onLine;p.className='pill '+(on?'on':'off');p.querySelector('span').textContent=on?'Online':'Offline, tudo funciona';}

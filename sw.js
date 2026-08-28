@@ -1,7 +1,7 @@
 // AR-CAMPO · service worker
 // App shell: network-first com fallback em cache (atualiza quando há rede, funciona sem rede)
 // Fontes e demais recursos: cache-first com revalidação em segundo plano
-const CACHE='arcampo-v1';
+const CACHE='arcampo-v2';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
