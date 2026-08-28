@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AR-CAMPO">
+<meta name="theme-color" content="#C2410C">
+<meta name="description" content="Coleta offline de entrevistas sobre exposição à fumaça de queimadas e saúde humana. UNEMAT, Cáceres-MT.">
+<title>AR-CAMPO | Fumaça, queimadas e saúde</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --soft:#F6F5F2; --line:#E7E5E0; --line2:#D6D3CD;
+  --ink:#1C1917; --muted:#6B6560; --faint:#9C958E;
+  --ember:#C2410C; --ember-deep:#9A3412; --ember-soft:#FDE7DB; --ember-tint:#FFF4EE;
+  --smoke:#5B6472; --smoke-soft:#E9ECF0;
+  --air:#0F766E; --air-soft:#DDF3F0;
+  --ok:#15803D; --ok-soft:#DCFCE7; --warn:#B45309; --warn-soft:#FEF3C7; --bad:#B91C1C; --bad-soft:#FEE2E2;
+  --r:14px; --r2:10px;
+  --sh:0 1px 2px rgba(28,25,23,.05),0 8px 24px rgba(28,25,23,.06);
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Instrument Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== CAPA ===== */
+#capa{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;background:var(--paper);position:relative;overflow:hidden}
+.plume{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(1100px,140vw);height:70vh;pointer-events:none;opacity:.9}
+.capa-in{position:relative;max-width:620px;width:100%;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--ember-deep);background:var(--ember-soft);padding:7px 14px;border-radius:99px;margin-bottom:22px}
+.capa-title{font-family:var(--display);font-size:clamp(46px,11vw,92px);font-weight:800;line-height:.92;letter-spacing:-2.5px;color:var(--ink)}
+.capa-title em{font-style:normal;color:var(--ember)}
+.capa-sub{font-size:17px;color:var(--muted);margin:20px auto 0;max-width:440px;line-height:1.5}
+.capa-meta{margin:30px auto 0;display:grid;gap:8px;text-align:left;max-width:520px}
+.capa-meta div{display:flex;gap:14px;align-items:baseline;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r2);background:var(--soft)}
+.capa-meta b{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);min-width:96px;font-weight:700}
+.capa-meta span{font-size:14.5px;color:var(--ink)}
+.capa-meta span.vazio{color:var(--faint);font-style:italic}
+.btn-entrar{margin-top:32px;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;padding:16px 36px;border-radius:99px;box-shadow:0 10px 30px rgba(28,25,23,.18);transition:transform .15s,box-shadow .15s}
+.btn-entrar:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(28,25,23,.22)}
+.capa-note{margin-top:18px;font-size:12.5px;color:var(--faint)}
+
+/* ===== APP ===== */
+#app{display:none;min-height:100vh;background:var(--soft)}
+.hdr{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.hdr-in{max-width:1180px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(140deg,var(--ember) 0%,var(--ember-deep) 100%);display:grid;place-items:center;flex-shrink:0}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.5px;line-height:1;white-space:nowrap}
+.brand-sub{font-size:11px;color:var(--faint);letter-spacing:.6px;text-transform:uppercase;font-weight:600}
+.pills{display:flex;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.pill.on i{background:var(--ok)}.pill.off i{background:var(--warn)}
+.nav{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:49}
+.nav-in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav-in::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:13px 14px;font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:color .12s}
+.tab svg{width:16px;height:16px}
+.tab.on{color:var(--ember-deep);border-bottom-color:var(--ember)}
+.tab:hover{color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 90px}
+.page{display:none}.page.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1.pt{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.pt small{display:block;font-family:var(--body);font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0;margin-top:6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:18px}
+.card h3{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.3px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.kpi span{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.kpi.ember b{color:var(--ember)}.kpi.air b{color:var(--air)}.kpi.smoke b{color:var(--smoke)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);transition:background .12s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn:active{transform:scale(.98)}
+.btn svg{width:16px;height:16px}
+.btn.p{background:var(--ember);border-color:var(--ember);color:#fff}.btn.p:hover{background:var(--ember-deep)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}.btn.ink:hover{background:#000}
+.btn.air{background:var(--air);border-color:var(--air);color:#fff}
+.btn.danger{color:var(--bad);border-color:#F3C4C4}.btn.danger:hover{background:var(--bad-soft)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}.btn.sm svg{width:14px;height:14px}
+.btn.lg{padding:15px 26px;font-size:15.5px;border-radius:12px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:11.5px}
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty .ic{font-size:40px;margin-bottom:10px}
+.empty h4{font-family:var(--display);font-size:18px;color:var(--ink);margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.3px}
+.badge.ember{background:var(--ember-soft);color:var(--ember-deep)}.badge.air{background:var(--air-soft);color:var(--air)}
+.badge.smoke{background:var(--smoke-soft);color:var(--smoke)}.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.gray{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
+
+/* ===== FORM ===== */
+.stepper{display:flex;gap:4px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.stepper::-webkit-scrollbar{display:none}
+.step{flex:1;min-width:96px;padding:10px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);text-align:left;display:flex;flex-direction:column;gap:2px;transition:all .12s}
+.step b{font-family:var(--display);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);font-weight:700}
+.step span{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.on{border-color:var(--ember);background:var(--ember-tint)}.step.on b{color:var(--ember)}.step.on span{color:var(--ink)}
+.step.done b{color:var(--ok)}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),#F59E0B);width:0;transition:width .3s}
+.fsec{display:none}.fsec.on{display:block;animation:fade .18s}
+.sec-title{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.6px;margin-bottom:4px}
+.sec-sub{font-size:14px;color:var(--muted);margin-bottom:18px}
+.q{margin-bottom:22px}
+.q label.ql,.ql{display:block;font-weight:600;font-size:14.5px;margin-bottom:8px;color:var(--ink)}
+.ql small{font-weight:500;color:var(--faint);margin-left:6px;font-size:12px}
+.inp{width:100%;padding:12px 14px;border:1.5px solid var(--line2);border-radius:10px;background:var(--paper);font-size:15.5px;transition:border-color .12s}
+.inp:focus{border-color:var(--ember);outline:none;box-shadow:0 0 0 3px var(--ember-soft)}
+textarea.inp{min-height:88px;resize:vertical;line-height:1.5}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:1.5px solid var(--line2);border-radius:99px;background:var(--paper);font-size:14.5px;font-weight:500;cursor:pointer;user-select:none;transition:all .12s;min-height:44px}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex-shrink:0;transition:all .12s}
+.opt.chk i{border-radius:5px}
+.opt i::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;transform:scale(0)}
+.opt.chk i::after{border-radius:2px}
+.opt.on{border-color:var(--ember);background:var(--ember-tint);color:var(--ember-deep)}
+.opt.on i{background:var(--ember);border-color:var(--ember)}.opt.on i::after{transform:scale(1)}
+.opt:hover{border-color:var(--faint)}
+.ig{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.fnav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.autosave{font-size:12px;color:var(--faint);display:inline-flex;align-items:center;gap:6px}
+.autosave i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.hint{font-size:12.5px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px}
+.warnbox{background:var(--warn-soft);border:1px solid #F5D78A;color:#7A4E00;border-radius:10px;padding:12px 14px;font-size:13.5px}
+.roteiro-q{border-left:3px solid var(--ember-soft);padding-left:14px;margin-bottom:18px}
+.roteiro-q .ql{margin-bottom:6px}
+
+/* ===== ANEXOS ===== */
+.att-block{border:1px dashed var(--line2);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--paper)}
+.att-block h4{font-family:var(--display);font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.foto{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(28,25,23,.75);color:#fff;font-size:14px;display:grid;place-items:center}
+.foto .n{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:10px;padding:14px 6px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec{display:flex;align-items:center;gap:16px;padding:14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);flex-wrap:wrap}
+.rec-btn{width:64px;height:64px;border-radius:50%;background:var(--ember);color:#fff;display:grid;place-items:center;flex-shrink:0;box-shadow:0 6px 18px rgba(194,65,12,.3);transition:transform .12s}
+.rec-btn svg{width:26px;height:26px}
+.rec-btn.live{animation:pulse 1.2s infinite;background:var(--bad)}
+.rec-btn.paused{background:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(185,28,28,.45)}70%{box-shadow:0 0 0 16px rgba(185,28,28,0)}100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}}
+.rec-time{font-family:var(--mono);font-size:28px;font-weight:600;letter-spacing:1px;line-height:1}
+.rec-st{font-size:12.5px;color:var(--muted);margin-top:3px}
+.rec-ctl{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.alist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.aitem{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.aitem .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aitem .nm{font-size:13px;font-weight:600;flex:1;min-width:120px;word-break:break-all}
+.aitem audio{width:100%;height:36px}
+.aitem .ic{width:34px;height:34px;border-radius:8px;background:var(--smoke-soft);display:grid;place-items:center;color:var(--smoke);flex-shrink:0}
+.aitem .ic svg{width:18px;height:18px}
+.ibtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;color:var(--muted)}
+.ibtn:hover{background:var(--soft);color:var(--ink)}.ibtn.danger:hover{color:var(--bad);border-color:#F3C4C4;background:var(--bad-soft)}
+.ibtn svg{width:15px;height:15px}
+
+/* ===== LISTA ===== */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filters select,.filters input{padding:9px 12px;border:1.5px solid var(--line2);border-radius:9px;background:var(--paper);font-size:14px;min-width:140px}
+.ilist{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.item:hover{border-color:var(--line2);box-shadow:var(--sh)}
+.av{width:44px;height:44px;border-radius:12px;background:var(--ember-soft);color:var(--ember-deep);font-family:var(--display);font-weight:800;font-size:14px;display:grid;place-items:center;flex-shrink:0;letter-spacing:-.5px}
+.item .bd{flex:1;min-width:0}
+.item .t{font-weight:700;font-size:15px;line-height:1.3}
+.item .m{font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:3px}
+.item .att{display:flex;gap:5px;flex-shrink:0}
+.att-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+.att-pill svg{width:12px;height:12px}
+
+/* ===== RESULTADOS ===== */
+.chart{margin-bottom:6px}
+.chart h4{font-size:13.5px;font-weight:700;margin-bottom:10px;color:var(--ink)}
+.bar-row{display:grid;grid-template-columns:minmax(110px,38%) 1fr 74px;align-items:center;gap:10px;margin-bottom:7px;font-size:13px}
+.bar-row .lb{color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row .tr{height:16px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;border-radius:99px;background:var(--ember);transition:width .4s}
+.bar-row .tr i.air{background:var(--air)}.bar-row .tr i.smoke{background:var(--smoke)}.bar-row .tr i.warn{background:#D97706}
+.bar-row .v{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th,.tb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb th{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint);font-weight:700;background:var(--soft)}
+.tb td.n{font-family:var(--mono);text-align:right}
+.tb tr:last-child td{border-bottom:none}
+.numstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.numstat div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.numstat b{display:block;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.5px}
+.numstat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+
+/* ===== FICHA ===== */
+.ficha-sec{margin-bottom:18px}
+.ficha-sec h4{font-family:var(--display);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ember-deep);font-weight:800;border-bottom:2px solid var(--ember-soft);padding-bottom:6px;margin-bottom:10px}
+.fr{display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:8px 14px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.fr:last-child{border-bottom:none}
+.fr .k{color:var(--muted);font-weight:500}
+.fr .v{font-weight:600;word-break:break-word}
+.fr .v.vazio{color:var(--faint);font-weight:400}
+.fr .v.long{font-weight:400;white-space:pre-wrap}
+
+/* ===== MODAL ===== */
+.modal{position:fixed;inset:0;background:rgba(28,25,23,.55);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(2px)}
+.modal.open{display:flex}
+.mbox{background:var(--paper);width:100%;max-width:820px;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;animation:up .22s ease}
+@media(min-width:720px){.modal{align-items:center;padding:20px}.mbox{border-radius:18px;max-height:90vh}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mh h3{font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:-.4px}
+.mb{padding:20px;overflow-y:auto;flex:1}
+.mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;background:var(--soft);border-radius:0 0 18px 18px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:500;z-index:500;opacity:0;transition:all .2s;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--bad)}.toast.ok{background:var(--ok)}
+.fab{position:fixed;right:18px;bottom:18px;z-index:60;display:none}
+@media(max-width:720px){.toast{bottom:84px}.fab{display:inline-flex}.wrap{padding:20px 14px 100px}.card{padding:16px;border-radius:12px}.hdr-in{padding:0 14px}.brand-sub{display:none}h1.pt{font-size:25px}}
+.printonly{display:none}
+@media print{
+  body{background:#fff}#app,#capa{display:none!important}.printonly{display:block;padding:0}
+  .ficha-sec{break-inside:avoid}.fr{font-size:12px}
+  .print-hd{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
+  .print-hd h2{font-family:var(--display);font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== CAPA ===================== -->
+<div id="capa">
+  <svg class="plume" viewBox="0 0 1100 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="g1" cx="50%" cy="35%" r="60%"><stop offset="0" stop-color="#F59E0B" stop-opacity=".22"/><stop offset=".5" stop-color="#C2410C" stop-opacity=".08"/><stop offset="1" stop-color="#5B6472" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g2" cx="30%" cy="20%" r="55%"><stop offset="0" stop-color="#5B6472" stop-opacity=".16"/><stop offset="1" stop-color="#5B6472" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g3" cx="70%" cy="25%" r="55%"><stop offset="0" stop-color="#9A3412" stop-opacity=".14"/><stop offset="1" stop-color="#9A3412" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="550" cy="140" rx="520" ry="300" fill="url(#g1)"/>
+    <ellipse cx="300" cy="90" rx="380" ry="230" fill="url(#g2)"/>
+    <ellipse cx="820" cy="110" rx="360" ry="220" fill="url(#g3)"/>
+  </svg>
+  <div class="capa-in">
+    <span class="eyebrow">Coleta de campo · funciona sem internet</span>
+    <h1 class="capa-title">AR<em>-</em>CAMPO</h1>
+    <p class="capa-sub">Entrevistas sobre exposição à fumaça de queimadas, saúde e biomonitoramento. Fotos, gravações e documentos ficam guardados dentro do app.</p>
+    <div class="capa-meta" id="capaMeta"></div>
+    <button class="btn-entrar" onclick="entrar()">Entrar no app
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    <p class="capa-note" id="capaNote">Carregando dados guardados…</p>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <header class="hdr"><div class="hdr-in">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 22c4-1 7-4.5 7-9 0-2-1-4.5-2.5-6 .2 2-1 3.5-2 4 .5-3-1-6-4.5-8 .5 3-1 5-3 7-1.5 1.5-2 3-2 5 0 4 3 7 7 7z"/></svg></div>
+      <div><div class="brand-name">AR-CAMPO</div><div class="brand-sub">Fumaça · saúde · biomonitoramento</div></div>
+    </div>
+    <div class="pills"><span class="pill" id="pillNet"><i></i><span>…</span></span><span class="pill" id="pillDb" title="Espaço usado no aparelho"><i></i><span>…</span></span></div>
+  </div></header>
+  <nav class="nav"><div class="nav-in" id="navTabs">
+    <button class="tab on" data-p="painel" onclick="go('painel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</button>
+    <button class="tab" data-p="nova" onclick="go('nova')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova entrevista</button>
+    <button class="tab" data-p="lista" onclick="go('lista')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Entrevistas</button>
+    <button class="tab" data-p="resultados" onclick="go('resultados')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
+    <button class="tab" data-p="arquivos" onclick="go('arquivos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Arquivos</button>
+    <button class="tab" data-p="exportar" onclick="go('exportar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exportar</button>
+    <button class="tab" data-p="projeto" onclick="go('projeto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Projeto</button>
+  </div></nav>
+
+  <main class="wrap">
+    <!-- PAINEL -->
+    <section class="page on" id="p-painel">
+      <div class="ph"><h1 class="pt">Painel<small id="painelSub"></small></h1><button class="btn p" onclick="novaEntrevista()">+ Nova entrevista</button></div>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card"><h3>Últimas entrevistas</h3><div id="ultimas"></div></div>
+        <div class="card"><h3>Por comunidade</h3><div id="porComunidade"></div></div>
+      </div>
+      <div class="card"><h3>Segurança dos dados</h3><div id="seguranca" class="small muted"></div></div>
+    </section>
+
+    <!-- NOVA / EDITAR -->
+    <section class="page" id="p-nova">
+      <div class="ph"><h1 class="pt" id="formTitle">Nova entrevista<small>Instrumento de entrevista e roteiro semiestruturado</small></h1>
+        <span class="autosave" id="autosave"><i></i>Rascunho guardado automaticamente</span></div>
+      <div class="stepper" id="stepper"></div>
+      <div class="prog"><i id="progBar"></i></div>
+      <form id="form" onsubmit="return false" autocomplete="off"></form>
+    </section>
+
+    <!-- LISTA -->
+    <section class="page" id="p-lista">
+      <div class="ph"><h1 class="pt">Entrevistas<small id="listaSub"></small></h1><button class="btn p" onclick="novaEntrevista()">+ Nova</button></div>
+      <div class="filters">
+        <input class="inp" id="fBusca" placeholder="Buscar nome, código ou comunidade" oninput="renderLista()" style="flex:1;min-width:200px">
+        <select id="fCom" onchange="renderLista()"><option value="">Todas as comunidades</option></select>
+        <select id="fMun" onchange="renderLista()"><option value="">Todos os municípios</option></select>
+      </div>
+      <div class="ilist" id="lista"></div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="page" id="p-resultados">
+      <div class="ph"><h1 class="pt">Resultados<small>Frequências descritivas de todos os entrevistados</small></h1>
+        <div class="row"><button class="btn" onclick="imprimirResultados()">Imprimir / PDF</button></div></div>
+      <div class="filters">
+        <select id="rCom" onchange="renderResultados()"><option value="">Todas as comunidades</option></select>
+        <select id="rMun" onchange="renderResultados()"><option value="">Todos os municípios</option></select>
+        <select id="rSexo" onchange="renderResultados()"><option value="">Ambos os sexos</option><option>Feminino</option><option>Masculino</option></select>
+      </div>
+      <div id="resultados"></div>
+    </section>
+
+    <!-- ARQUIVOS -->
+    <section class="page" id="p-arquivos">
+      <div class="ph"><h1 class="pt">Arquivos<small>Fotos, gravações e documentos guardados no aparelho</small></h1></div>
+      <div class="filters">
+        <select id="aTipo" onchange="renderArquivos()"><option value="">Todos os tipos</option><option value="foto">Fotos</option><option value="audio">Gravações</option><option value="documento">Documentos</option></select>
+        <select id="aEnt" onchange="renderArquivos()"><option value="">Todas as entrevistas</option></select>
+      </div>
+      <div id="arquivos"></div>
+    </section>
+
+    <!-- EXPORTAR -->
+    <section class="page" id="p-exportar">
+      <div class="ph"><h1 class="pt">Exportar e backup<small>Nada sai do aparelho sem esta etapa</small></h1></div>
+      <div class="grid2">
+        <div class="card"><h3>Planilha e dados</h3>
+          <p class="small muted" style="margin-bottom:12px">Uma linha por entrevista, respostas de múltipla escolha separadas por " | ". Abre no Excel e no R.</p>
+          <label class="opt chk" style="margin-bottom:12px" onclick="toggleOpt(this)"><i></i><input type="checkbox" id="expAnon" hidden checked>Exportar sem nomes (apenas código do participante)</label>
+          <div class="row"><button class="btn p" onclick="exportarCSV()">Baixar CSV</button><button class="btn" onclick="exportarJSON(false)">Baixar JSON (respostas)</button></div>
+        </div>
+        <div class="card"><h3>Pacote completo (.zip)</h3>
+          <p class="small muted" style="margin-bottom:12px">Respostas em CSV e JSON, mais uma pasta por entrevista com fotos, gravações e documentos. Gerado dentro do app, sem internet.</p>
+          <div class="row"><button class="btn ink" onclick="exportarZip()">Gerar pacote .zip</button></div>
+          <div class="hint">Em celular, o arquivo vai para a pasta Downloads. Copie para o computador ou nuvem assim que possível.</div>
+        </div>
+        <div class="card"><h3>Backup e restauração</h3>
+          <p class="small muted" style="margin-bottom:12px">Backup completo em JSON com anexos incorporados. Serve para migrar de aparelho ou restaurar após perda.</p>
+          <div class="row"><button class="btn" onclick="exportarJSON(true)">Baixar backup completo</button><button class="btn" onclick="document.getElementById('impFile').click()">Restaurar backup</button></div>
+          <input type="file" id="impFile" accept=".json,application/json" hidden onchange="importarBackup(this)">
+          <div class="hint" id="impHint">A restauração adiciona entrevistas que ainda não existem. Não apaga o que já está no aparelho.</div>
+        </div>
+        <div class="card"><h3>Relatórios</h3>
+          <p class="small muted" style="margin-bottom:12px">Relatório geral com todas as fichas, para impressão ou PDF.</p>
+          <div class="row"><button class="btn" onclick="imprimirTodas()">Imprimir todas as fichas</button><button class="btn" onclick="imprimirResultados()">Imprimir resultados</button></div>
+        </div>
+      </div>
+      <div class="card" style="border-color:#F3C4C4"><h3 style="color:var(--bad)">Zona de risco</h3>
+        <p class="small muted" style="margin-bottom:12px">Apaga todas as entrevistas e anexos deste aparelho. Só faça isso depois de conferir o pacote exportado.</p>
+        <button class="btn danger" onclick="apagarTudo()">Apagar tudo</button></div>
+    </section>
+
+    <!-- PROJETO -->
+    <section class="page" id="p-projeto">
+      <div class="ph"><h1 class="pt">Projeto<small>Estes dados aparecem na capa, nas fichas e nos relatórios</small></h1></div>
+      <div class="card">
+        <div class="ig">
+          <div class="q"><label class="ql" for="pj_titulo">Título do projeto</label><input class="inp" id="pj_titulo"></div>
+          <div class="q"><label class="ql" for="pj_pesq">Pesquisador(a) responsável</label><input class="inp" id="pj_pesq"></div>
+          <div class="q"><label class="ql" for="pj_orient">Orientador(a)</label><input class="inp" id="pj_orient"></div>
+          <div class="q"><label class="ql" for="pj_inst">Instituição / programa</label><input class="inp" id="pj_inst"></div>
+          <div class="q"><label class="ql" for="pj_caae">CAAE / parecer CEP</label><input class="inp" id="pj_caae"></div>
+          <div class="q"><label class="ql" for="pj_entrev">Entrevistador(a) padrão <small>preenche as novas entrevistas</small></label><input class="inp" id="pj_entrev"></div>
+        </div>
+        <div class="row" style="margin-top:6px"><button class="btn p" onclick="salvarProjeto()">Salvar projeto</button></div>
+      </div>
+      <div class="card"><h3>Sobre este app</h3>
+        <p class="small muted">AR-CAMPO guarda tudo no armazenamento do navegador deste aparelho (IndexedDB). Não envia nada para servidor. Se o navegador for limpo, os dados somem: exporte o pacote .zip com regularidade.</p>
+        <p class="small muted" style="margin-top:8px">Instrumento de entrevista e roteiro semiestruturado conforme protocolo submetido ao CEP/UNEMAT.</p>
+        <p class="tiny muted" style="margin-top:8px" id="verInfo"></p>
+      </div>
+    </section>
+  </main>
+  <button class="fab btn p lg" onclick="novaEntrevista()" aria-label="Nova entrevista">+ Nova</button>
+</div>
+
+<!-- DETALHE -->
+<div class="modal" id="mDet" onclick="if(event.target===this)fechar('mDet')">
+  <div class="mbox"><div class="mh"><h3 id="detTitle">Ficha</h3><button class="ibtn" onclick="fechar('mDet')" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mb" id="detBody"></div>
+    <div class="mf" id="detFoot"></div></div>
+</div>
+<!-- CONFIRM -->
+<div class="modal" id="mConf" onclick="if(event.target===this)fechar('mConf')">
+  <div class="mbox" style="max-width:440px"><div class="mh"><h3 id="confTitle">Confirmar</h3></div>
+    <div class="mb" id="confBody"></div>
+    <div class="mf"><button class="btn" onclick="fechar('mConf')">Cancelar</button><button class="btn danger" id="confOk">Confirmar</button></div></div>
+</div>
+<!-- FOTO -->
+<div class="modal" id="mFoto" onclick="fechar('mFoto')"><div class="mbox" style="background:transparent;border:none;box-shadow:none;align-items:center"><img id="fotoBig" style="max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain"></div></div>
+
+<div class="toast" id="toast"></div>
+<div class="printonly" id="printArea"></div>
+
+<script>
+/* =====================================================================
+   AR-CAMPO — coleta offline de entrevistas: fumaça de queimadas e saúde
+   Fonte única de dados: IndexedDB (entrevistas, anexos, rascunhos, projeto)
+   ===================================================================== */
+const APP_VER='1.0.0';
+const DB_NAME='arcampo', DB_VER=1;
+let db=null, entrevistas=[], anexosMeta=[], projeto={}, editId=null, stepAtual=0, dirty=false, autosaveT=null, urlCache={};
+
+/* ---------- SCHEMA DO INSTRUMENTO (perguntas exatamente como no documento) ---------- */
+const SECS=[
+ {id:'ident',num:'1',curto:'Identificação',title:'Identificação do participante',sub:'Dados básicos e contexto de residência',items:[
+  {id:'codigo',label:'Código do participante',type:'code'},
+  {id:'nome',label:'Nome',type:'text',req:true},
+  {id:'sexo',label:'Sexo',type:'radio',opts:['Feminino','Masculino']},
+  {id:'idade',label:'Idade',type:'number',unit:'anos'},
+  {id:'profissao',label:'Profissão',type:'text'},
+  {id:'comunidade',label:'Comunidade',type:'text',list:'comunidades',req:true},
+  {id:'municipio',label:'Município',type:'text',list:'municipios'},
+  {id:'tempoResidencia',label:'Tempo de residência na comunidade',type:'number',unit:'anos'},
+  {id:'escolaridade',label:'Escolaridade',type:'text'}]},
+ {id:'perfil',num:'2',curto:'Perfil',title:'Perfil socioambiental',sub:'Moradia, água, saúde e resíduos',items:[
+  {id:'moradia',label:'2.1 Tipo de moradia',type:'radio',opts:['Madeira','Alvenaria','Mista']},
+  {id:'fonteAgua',label:'2.2 Fonte de água',type:'check',opts:['Poço','Rio','Cisterna']},
+  {id:'aguaFiltrada',label:'2.3 Utiliza água filtrada?',type:'radio',opts:['Sim','Não']},
+  {id:'queimadasProx',label:'2.4 Proximidade da residência com áreas de queimadas frequentes',type:'radio',opts:['Sim','Não']},
+  {id:'saude',label:'2.5 Acesso a saúde',type:'check',opts:['Particular','Convênio','SUS']},
+  {id:'lixo',label:'2.6 Destino do lixo',type:'check',opts:['Coletado','Enterrado','Queimado','Céu aberto']},
+  {id:'fumantes',label:'2.7 Há fumantes na casa?',type:'radio',opts:['Sim','Não']},
+  {id:'cigarros',label:'2.8 Quantos cigarros são consumidos ao dia?',type:'number',unit:'por dia',showIf:['fumantes','Sim']}]},
+ {id:'expo',num:'3',curto:'Exposição',title:'Exposição ocupacional e ambiental',sub:'Fumaça na seca, entorno da casa e proteção',items:[
+  {id:'fumacaSeca',label:'3.1 Durante a seca, a fumaça:',type:'radio',opts:['Não atinge a comunidade','É visível ocasionalmente','Permanece por semanas','Permanece por meses']},
+  {id:'casaFica',label:'3.2 A casa fica:',type:'check',opts:['Próxima a área de vegetação nativa','Próxima a área queimada recentemente','Próxima a pastagem']},
+  {id:'freqExposicao',label:'3.3 Frequência de exposição à fumaça de queimadas',type:'radio',opts:['Nunca','Raramente','Frequentemente','Durante todo período seco']},
+  {id:'combate',label:'3.4 Já participou do combate a incêndios?',type:'radio',opts:['Sim','Não']},
+  {id:'protecao',label:'3.5 Usa proteção respiratória?',type:'radio',opts:['Nunca','Às vezes','Sempre']}]},
+ {id:'saudeH',num:'4',curto:'Saúde',title:'Histórico de saúde',sub:'Diagnósticos, sintomas e medicamentos',items:[
+  {id:'diagnostico',label:'4.1 Já foi diagnosticado com:',type:'check',opts:['Doença respiratória','Doença cardiovascular','Doença renal','Nenhuma'],exclusive:'Nenhuma'},
+  {id:'sintomas',label:'4.2 Sintomas frequentes',type:'check',opts:['Tosse','Falta de ar','Irritação ocular','Dor de cabeça','Fraqueza']},
+  {id:'medicamentos',label:'4.3 Uso de medicamentos contínuos',type:'radio',opts:['Sim','Não']},
+  {id:'medicamentosQuais',label:'Quais?',type:'text',showIf:['medicamentos','Sim']}]},
+ {id:'bio',num:'5',curto:'Biomonitoramento',title:'Biomonitoramento urinário',sub:'5.1 Coleta de amostra de urina',items:[
+  {id:'coletaData',label:'Data da coleta',type:'date'},
+  {id:'tipoAmostra',label:'Tipo de amostra',type:'check',opts:['Urina']},
+  {id:'coletaHorario',label:'Horário da coleta',type:'time'},
+  {id:'creatinina',label:'Correção por creatinina?',type:'radio',opts:['Sim','Não']},
+  {id:'amostraCodigo',label:'Código da amostra / etiqueta',type:'text'}]},
+ {id:'roteiro',num:'6',curto:'Roteiro',title:'Roteiro semiestruturado',sub:'Anote as falas principais. A gravação completa fica nos anexos.',roteiro:true,grupos:[
+  {t:'1. Identificação e contextualização',qs:[
+   ['r_tempoVive','Há quanto tempo o(a) senhor(a) vive nesta comunidade?'],
+   ['r_relacaoAmb','Como descreveria a relação da comunidade com o ambiente (rio, mata, seca, cheia)?'],
+   ['r_mudou','O que mudou nos últimos anos em relação às queimadas?']]},
+  {t:'2. Percepção sobre as queimadas',qs:[
+   ['r_intensidade','Como o(a) senhor(a) percebe a intensidade das queimadas atualmente?'],
+   ['r_permanece','A fumaça costuma permanecer por quanto tempo na comunidade?'],
+   ['r_grandes','Durante os grandes incêndios (ex.: 2020), como foi a experiência da comunidade?'],
+   ['r_entraCasa','A fumaça entra nas casas? De que forma?']]},
+  {t:'3. Exposição pessoal à fumaça',qs:[
+   ['r_horasAr','Durante o período de seca, quantas horas por dia costuma ficar ao ar livre?'],
+   ['r_combate','Já participou do combate a incêndios?'],
+   ['r_protecao','Usa algum tipo de proteção (máscara, pano, etc.)?'],
+   ['r_sintomas','Sente algum sintoma quando a fumaça está intensa? (tosse, falta de ar, irritação nos olhos, dor de cabeça, cansaço)']]},
+  {t:'4. Percepção sobre metais pesados',qs:[
+   ['r_metais','Já ouviu falar em metais pesados como mercúrio, chumbo ou arsênio?'],
+   ['r_invisiveis','Acredita que a fumaça pode carregar substâncias invisíveis prejudiciais à saúde?']]},
+  {t:'5. Estratégias de proteção e resiliência',qs:[
+   ['r_protegeCom','O que a comunidade faz para se proteger da fumaça?'],
+   ['r_apoio','Receberam apoio de autoridades ou órgãos ambientais?'],
+   ['r_reduzir','O que poderia ser feito para reduzir os impactos?']]}]},
+ {id:'anexos',num:'7',curto:'Anexos',title:'Documentos e anexos',sub:'Termos assinados, fotos, gravação de voz e observações',anexos:true}
+];
+const ITEMS=SECS.flatMap(s=>s.items||[]);
+const ROTEIRO=SECS.find(s=>s.roteiro).grupos.flatMap(g=>g.qs);
+
+/* ---------- INDEXEDDB ---------- */
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open(DB_NAME,DB_VER);
+  r.onupgradeneeded=e=>{const d=e.target.result;
+    if(!d.objectStoreNames.contains('entrevistas'))d.createObjectStore('entrevistas',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('anexos')){const s=d.createObjectStore('anexos',{keyPath:'id'});s.createIndex('ent','entrevistaId',{unique:false});}
+    if(!d.objectStoreNames.contains('rascunhos'))d.createObjectStore('rascunhos',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('config'))d.createObjectStore('config',{keyPath:'k'});};
+  r.onsuccess=e=>{db=e.target.result;res(db)};r.onerror=()=>rej(r.error);});}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);});}
+const dbAll=s=>new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)});
+const dbGet=(s,k)=>new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const dbPut=(s,v)=>tx(s,'readwrite',st=>st.put(v));
+const dbDel=(s,k)=>tx(s,'readwrite',st=>st.delete(k));
+const dbAnexosDe=id=>new Promise((res,rej)=>{const r=db.transaction('anexos').objectStore('anexos').index('ent').getAll(id);r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)});
+
+async function carregarTudo(){
+  entrevistas=(await dbAll('entrevistas')).sort((a,b)=>(b.atualizadoEm||'').localeCompare(a.atualizadoEm||''));
+  const ax=await dbAll('anexos');anexosMeta=ax.map(a=>({id:a.id,entrevistaId:a.entrevistaId,tipo:a.tipo,nome:a.nome,mime:a.mime,tamanho:a.blob?a.blob.size:0,criadoEm:a.criadoEm,duracao:a.duracao||null}));
+  const pj=await dbGet('config','projeto');projeto=pj?pj.v:{pesq:'Adryelle Lemes de Campos',inst:'UNEMAT, Cáceres-MT'};
+}
+
+/* ---------- UTIL ---------- */
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDt=iso=>iso?new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const fmtD=iso=>iso?new Date(iso).toLocaleDateString('pt-BR'):'';
+const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+const fmtT=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const pct=(n,N)=>N?(100*n/N).toFixed(0)+'%':'—';
+function toast(m,t=''){const e=$('toast');e.textContent=m;e.className='toast show '+t;clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',3200);}
+function abrir(id){$(id).classList.add('open')}function fechar(id){$(id).classList.remove('open')}
+function confirmar(titulo,html,fn){$('confTitle').textContent=titulo;$('confBody').innerHTML=html;$('confOk').onclick=async()=>{fechar('mConf');await fn();};abrir('mConf');}
+function download(nome,blob){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+const safe=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'x';
+function proximoCodigo(){let max=0;entrevistas.forEach(e=>{const m=/^FQ-(\d+)$/.exec(e.codigo||'');if(m)max=Math.max(max,+m[1])});return 'FQ-'+String(max+1).padStart(3,'0');}
+function toggleOpt(el){el.classList.toggle('on');const c=el.querySelector('input');if(c)c.checked=el.classList.contains('on');}
+
+/* ---------- NAVEGAÇÃO ---------- */
+async function entrar(){$('capa').style.display='none';$('app').style.display='block';go('painel');}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
+  if(p==='painel')renderPainel();if(p==='lista')renderLista();if(p==='resultados')renderResultados();if(p==='arquivos')renderArquivos();if(p==='projeto')renderProjeto();
+  if(p==='nova'&&!editId)novaEntrevista(true);window.scrollTo({top:0});}
+
+/* ---------- FORMULÁRIO ---------- */
+function novaEntrevista(fromTab){
+  if(editId&&dirty&&!fromTab){if(!confirm('Há uma entrevista em edição. Começar outra descarta as alterações não guardadas?'))return;}
+  editId=uid();const draft={id:editId,codigo:proximoCodigo(),criadoEm:new Date().toISOString(),entrevistador:projeto.entrev||'',resp:{},roteiro:{},obs:'',consent:{},gps:null,_novo:true};
+  buildForm(draft);go('nova');}
+async function editarEntrevista(id){const e=entrevistas.find(x=>x.id===id);if(!e)return;editId=id;fechar('mDet');buildForm(JSON.parse(JSON.stringify(e)));go('nova');}
+let formData=null;
+function buildForm(data){
+  formData=data;stepAtual=0;dirty=false;
+  $('formTitle').innerHTML=(data._novo?'Nova entrevista':'Editar entrevista')+'<small>'+esc(data.codigo)+' · '+(data._novo?'rascunho':'guardada em '+fmtDt(data.atualizadoEm))+'</small>';
+  $('stepper').innerHTML=SECS.map((s,i)=>`<button type="button" class="step" data-i="${i}" onclick="irStep(${i})"><b>${s.num}</b><span>${s.curto}</span></button>`).join('');
+  const f=$('form');f.innerHTML=SECS.map((s,i)=>`<div class="fsec card" data-i="${i}"><div class="sec-title">${s.num}. ${s.title}</div><div class="sec-sub">${s.sub}</div>${s.anexos?anexosHTML():s.roteiro?roteiroHTML(s):itensHTML(s)}
+    <div class="fnav"><button type="button" class="btn" onclick="irStep(${i-1})" ${i===0?'disabled':''}>← Anterior</button>
+    ${i<SECS.length-1?`<button type="button" class="btn ink" onclick="irStep(${i+1})">Próximo →</button>`:`<button type="button" class="btn p lg" onclick="salvarEntrevista()">Guardar entrevista</button>`}</div></div>`).join('');
+  preencher(data);irStep(0);f.oninput=f.onchange=()=>{marcarDirty();};
+  renderAnexosForm();
+}
+function itensHTML(s){return '<div class="ig">'+s.items.map(it=>{
+  const w=it.type==='text'||it.type==='code'?'grid-column:1/-1;':'';
+  let inner='';
+  if(it.type==='code')inner=`<input class="inp" id="f_${it.id}" style="font-family:var(--mono);font-weight:600;max-width:220px"><div class="hint">Gerado automaticamente. Usado nas exportações sem nome.</div>`;
+  else if(it.type==='text')inner=`<input class="inp" id="f_${it.id}" ${it.list?`list="dl_${it.list}"`:''}>${it.list?`<datalist id="dl_${it.list}"></datalist>`:''}`;
+  else if(it.type==='number')inner=`<div class="row"><input class="inp" type="number" inputmode="numeric" min="0" id="f_${it.id}" style="max-width:150px"><span class="muted small">${it.unit||''}</span></div>`;
+  else if(it.type==='date')inner=`<input class="inp" type="date" id="f_${it.id}" style="max-width:220px">`;
+  else if(it.type==='time')inner=`<input class="inp" type="time" id="f_${it.id}" style="max-width:160px">`;
+  else inner=`<div class="opts" id="f_${it.id}" data-type="${it.type}">`+it.opts.map(o=>`<button type="button" class="opt ${it.type==='check'?'chk':''}" data-v="${esc(o)}" onclick="pick('${it.id}',this)"><i></i>${esc(o)}</button>`).join('')+'</div>';
+  const grid=(it.type==='radio'||it.type==='check')&&it.opts.length>2?'grid-column:1/-1;':w;
+  return `<div class="q" id="q_${it.id}" style="${grid}"><label class="ql" for="f_${it.id}">${esc(it.label)}${it.req?'<small>obrigatório</small>':''}</label>${inner}</div>`;}).join('')+'</div>';}
+function roteiroHTML(s){return s.grupos.map(g=>`<div style="margin-bottom:22px"><div class="ficha-sec"><h4>${esc(g.t)}</h4></div>`+g.qs.map(q=>`<div class="roteiro-q"><label class="ql" for="f_${q[0]}">${esc(q[1])}</label><textarea class="inp" id="f_${q[0]}" placeholder="Anotações da resposta"></textarea></div>`).join('')+'</div>').join('');}
+function anexosHTML(){return `
+  <div class="att-block"><h4>Termos e consentimento</h4>
+    <div class="opts" style="margin-bottom:10px">
+      <button type="button" class="opt chk" data-v="tcle" onclick="toggleConsent(this)"><i></i>TCLE assinado</button>
+      <button type="button" class="opt chk" data-v="imagem" onclick="toggleConsent(this)"><i></i>Termo de imagem e som de voz assinado</button>
+      <button type="button" class="opt chk" data-v="gravacao" onclick="toggleConsent(this)"><i></i>Autorizou gravação de voz</button>
+    </div>
+    <div class="hint">Sem o termo de imagem e som de voz assinado, não grave o áudio. Fotografe ou digitalize os termos assinados no bloco de documentos abaixo.</div></div>
+  <div class="att-block"><h4>Gravação de voz <span class="badge gray" id="audCount">0</span></h4>
+    <div class="rec"><button type="button" class="rec-btn" id="recBtn" onclick="toggleRec()" aria-label="Gravar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div><div class="rec-time" id="recTime">00:00</div><div class="rec-st" id="recSt">Toque para gravar</div></div>
+      <div class="rec-ctl"><button type="button" class="btn sm" id="recPause" onclick="pauseRec()" style="display:none">Pausar</button><button type="button" class="btn sm p" id="recStop" onclick="stopRec()" style="display:none">Parar e guardar</button></div></div>
+    <div class="alist" id="audList"></div>
+    <div class="row" style="margin-top:10px"><label class="btn sm">Importar áudio do aparelho<input type="file" accept="audio/*" hidden onchange="addArquivos(this,'audio')"></label></div></div>
+  <div class="att-block"><h4>Fotos <span class="badge gray" id="fotoCount">0</span></h4>
+    <div class="row"><label class="btn sm p">Tirar foto<input type="file" accept="image/*" capture="environment" hidden onchange="addFotos(this)"></label><label class="btn sm">Escolher da galeria<input type="file" accept="image/*" multiple hidden onchange="addFotos(this)"></label></div>
+    <div class="fotos" id="fotoGrid"></div></div>
+  <div class="att-block"><h4>Documentos <span class="badge gray" id="docCount">0</span></h4>
+    <div class="row"><label class="btn sm p">Fotografar documento<input type="file" accept="image/*" capture="environment" hidden onchange="addArquivos(this,'documento')"></label><label class="btn sm">Anexar PDF ou imagem<input type="file" accept="application/pdf,image/*" multiple hidden onchange="addArquivos(this,'documento')"></label></div>
+    <div class="alist" id="docList"></div></div>
+  <div class="q" style="margin-top:6px"><label class="ql" for="f_entrevistador">Entrevistador(a)</label><input class="inp" id="f_entrevistador"></div>
+  <div class="q"><label class="ql" for="f_obs">Observações do entrevistador</label><textarea class="inp" id="f_obs" placeholder="Contexto da entrevista, condições do dia, fumaça visível, etc."></textarea></div>
+  <div class="q"><label class="ql">Localização (GPS)</label><div class="row"><button type="button" class="btn sm" onclick="pegarGPS()">Capturar posição</button><span class="small muted" id="gpsTxt">Não capturada</span></div></div>`;}
+
+function irStep(i){if(i<0||i>=SECS.length)return;stepAtual=i;
+  document.querySelectorAll('.fsec').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));
+  document.querySelectorAll('.step').forEach(s=>{s.classList.toggle('on',+s.dataset.i===i);});
+  $('progBar').style.width=((i+1)/SECS.length*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
+function pick(id,el){const box=$('f_'+id);const it=ITEMS.find(x=>x.id===id);
+  if(it.type==='radio'){box.querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));el.classList.add('on');}
+  else{el.classList.toggle('on');if(it.exclusive){if(el.dataset.v===it.exclusive&&el.classList.contains('on'))box.querySelectorAll('.opt').forEach(o=>{if(o!==el)o.classList.remove('on')});else if(el.classList.contains('on'))box.querySelectorAll('.opt').forEach(o=>{if(o.dataset.v===it.exclusive)o.classList.remove('on')});}}
+  aplicarCond();marcarDirty();}
+function aplicarCond(){ITEMS.filter(i=>i.showIf).forEach(i=>{const v=lerItem(i.showIf[0]);$('q_'+i.id).style.display=(v===i.showIf[1])?'':'none';});}
+function toggleConsent(el){el.classList.toggle('on');marcarDirty();}
+function lerItem(id){const it=ITEMS.find(x=>x.id===id);const el=$('f_'+id);if(!el)return null;
+  if(it.type==='radio'){const o=el.querySelector('.opt.on');return o?o.dataset.v:'';}
+  if(it.type==='check')return [...el.querySelectorAll('.opt.on')].map(o=>o.dataset.v);
+  if(it.type==='number')return el.value===''?'':Number(el.value);return el.value.trim();}
+function lerForm(){const d=formData;d.codigo=$('f_codigo').value.trim()||d.codigo;d.resp={};ITEMS.forEach(it=>{if(it.type==='code')return;d.resp[it.id]=lerItem(it.id);});
+  d.roteiro={};ROTEIRO.forEach(q=>d.roteiro[q[0]]=$('f_'+q[0]).value.trim());d.obs=$('f_obs').value.trim();d.entrevistador=$('f_entrevistador').value.trim();
+  d.consent={};document.querySelectorAll('.att-block .opt[data-v]').forEach(o=>d.consent[o.dataset.v]=o.classList.contains('on'));return d;}
+function preencher(d){$('f_codigo').value=d.codigo||'';ITEMS.forEach(it=>{if(it.type==='code')return;const v=(d.resp||{})[it.id];const el=$('f_'+it.id);if(!el)return;
+  if(it.type==='radio')el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===v));
+  else if(it.type==='check')el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',Array.isArray(v)&&v.includes(o.dataset.v)));
+  else el.value=v??'';});
+  ROTEIRO.forEach(q=>$('f_'+q[0]).value=(d.roteiro||{})[q[0]]||'');$('f_obs').value=d.obs||'';$('f_entrevistador').value=d.entrevistador||'';
+  document.querySelectorAll('.att-block .opt[data-v]').forEach(o=>o.classList.toggle('on',!!(d.consent||{})[o.dataset.v]));
+  $('gpsTxt').textContent=d.gps?`${d.gps.lat.toFixed(5)}, ${d.gps.lon.toFixed(5)} (±${Math.round(d.gps.acc)} m)`:'Não capturada';
+  const coms=[...new Set(entrevistas.map(e=>e.resp?.comunidade).filter(Boolean))],muns=[...new Set(entrevistas.map(e=>e.resp?.municipio).filter(Boolean))];
+  $('dl_comunidades').innerHTML=coms.map(c=>`<option value="${esc(c)}">`).join('');$('dl_municipios').innerHTML=muns.map(c=>`<option value="${esc(c)}">`).join('');
+  aplicarCond();}
+function marcarDirty(){dirty=true;const a=$('autosave');a.innerHTML='<i style="background:var(--warn)"></i>Guardando rascunho…';clearTimeout(autosaveT);autosaveT=setTimeout(salvarRascunho,900);}
+async function salvarRascunho(){if(!editId)return;try{const d=lerForm();await dbPut('rascunhos',{id:editId,v:d,em:new Date().toISOString()});$('autosave').innerHTML='<i></i>Rascunho guardado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}catch(e){console.error(e);$('autosave').innerHTML='<i style="background:var(--bad)"></i>Falha ao guardar rascunho';}}
+function pegarGPS(){if(!navigator.geolocation)return toast('GPS indisponível neste navegador','err');$('gpsTxt').textContent='Obtendo posição…';
+  navigator.geolocation.getCurrentPosition(p=>{formData.gps={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,em:new Date().toISOString()};$('gpsTxt').textContent=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} (±${Math.round(p.coords.accuracy)} m)`;marcarDirty();},
+  e=>{$('gpsTxt').textContent='Não foi possível obter a posição';toast('GPS: '+e.message,'err');},{enableHighAccuracy:true,timeout:15000});}
+async function salvarEntrevista(){
+  const d=lerForm();const faltam=ITEMS.filter(i=>i.req&&!d.resp[i.id]);
+  if(faltam.length){toast('Preencha: '+faltam.map(i=>i.label).join(', '),'err');irStep(0);return;}
+  const vazias=ITEMS.filter(i=>!i.showIf&&i.type!=='code'&&(d.resp[i.id]===''||(Array.isArray(d.resp[i.id])&&!d.resp[i.id].length))).length;
+  const go_=async()=>{d.atualizadoEm=new Date().toISOString();delete d._novo;await dbPut('entrevistas',d);await dbDel('rascunhos',d.id);
+    const i=entrevistas.findIndex(x=>x.id===d.id);if(i>=0)entrevistas[i]=d;else entrevistas.unshift(d);dirty=false;editId=null;toast('Entrevista '+d.codigo+' guardada','ok');go('lista');pararStreams();};
+  if(vazias>0)confirmar('Guardar com campos vazios?',`<p class="small">${vazias} pergunta(s) do instrumento sem resposta. Campos vazios saem como "—" nas exportações. Deseja guardar mesmo assim?</p>`,go_);else await go_();}
+function pararStreams(){if(rec.stream)rec.stream.getTracks().forEach(t=>t.stop());rec={};}
+
+/* ---------- ANEXOS ---------- */
+let rec={};
+async function toggleRec(){
+  if(rec.mr&&rec.mr.state==='recording'){pauseRec();return;}
+  if(rec.mr&&rec.mr.state==='paused'){rec.mr.resume();tick(true);setRecUI('live');return;}
+  const consent=lerForm().consent;
+  if(!consent.gravacao&&!confirm('A autorização de gravação não está marcada. Gravar mesmo assim?'))return;
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+    const mr=new MediaRecorder(stream,mime?{mimeType:mime}:{});rec={mr,stream,chunks:[],sec:0,mime:mime||'audio/webm'};
+    mr.ondataavailable=e=>{if(e.data.size)rec.chunks.push(e.data)};
+    mr.onstop=async()=>{clearInterval(rec.t);const blob=new Blob(rec.chunks,{type:rec.mime});const ext=rec.mime.includes('mp4')?'m4a':rec.mime.includes('ogg')?'ogg':'webm';
+      const nome=`${safe(formData.codigo)}_audio_${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.${ext}`;
+      await guardarAnexo({tipo:'audio',nome,mime:rec.mime,blob,duracao:rec.sec});stream.getTracks().forEach(t=>t.stop());rec={};setRecUI('idle');$('recTime').textContent='00:00';toast('Gravação guardada no app','ok');};
+    mr.start(1000);tick(true);setRecUI('live');}
+  catch(e){console.error(e);toast('Microfone indisponível ou permissão negada','err');}}
+function tick(on){clearInterval(rec.t);if(on)rec.t=setInterval(()=>{rec.sec++;$('recTime').textContent=fmtT(rec.sec)},1000);}
+function pauseRec(){if(!rec.mr)return;rec.mr.pause();tick(false);setRecUI('paused');}
+function stopRec(){if(rec.mr&&rec.mr.state!=='inactive')rec.mr.stop();}
+function setRecUI(s){const b=$('recBtn');b.className='rec-btn '+(s==='live'?'live':s==='paused'?'paused':'');$('recSt').textContent=s==='live'?'Gravando… toque para pausar':s==='paused'?'Pausado. Toque para continuar':'Toque para gravar';
+  $('recPause').style.display='none';$('recStop').style.display=s==='idle'?'none':'inline-flex';}
+async function guardarAnexo(a){const item={id:uid(),entrevistaId:editId,criadoEm:new Date().toISOString(),...a};await dbPut('anexos',item);anexosMeta.push({id:item.id,entrevistaId:item.entrevistaId,tipo:item.tipo,nome:item.nome,mime:item.mime,tamanho:item.blob.size,criadoEm:item.criadoEm,duracao:item.duracao||null});
+  if(formData._novo){/* garante que a entrevista exista para o anexo não ficar órfão */await salvarRascunho();}renderAnexosForm();atualizarEspaco();}
+function comprimirImagem(file,max=1600,q=.82){return new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||file)},'image/jpeg',q);};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u;});}
+async function addFotos(input){const files=[...input.files];input.value='';for(const f of files){const blob=await comprimirImagem(f);const nome=`${safe(formData.codigo)}_foto_${Date.now().toString(36)}.jpg`;await guardarAnexo({tipo:'foto',nome,mime:'image/jpeg',blob});}toast(files.length+' foto(s) guardada(s)','ok');}
+async function addArquivos(input,tipo){const files=[...input.files];input.value='';for(const f of files){let blob=f,mime=f.type||'application/octet-stream',nome=f.name;
+  if(tipo==='documento'&&f.type.startsWith('image/')){blob=await comprimirImagem(f,2000,.85);mime='image/jpeg';nome=f.name.replace(/\.[^.]+$/,'')+'.jpg';}
+  await guardarAnexo({tipo,nome:`${safe(formData.codigo)}_${tipo}_${safe(nome.replace(/\.[^.]+$/,''))}.${(nome.split('.').pop()||'bin').toLowerCase()}`,mime,blob});}toast(files.length+' arquivo(s) guardado(s)','ok');}
+async function urlAnexo(id){if(urlCache[id])return urlCache[id];const a=await dbGet('anexos',id);if(!a)return '';urlCache[id]=URL.createObjectURL(a.blob);return urlCache[id];}
+async function renderAnexosForm(){if(!editId||!$('audList'))return;const meus=anexosMeta.filter(a=>a.entrevistaId===editId);
+  const aud=meus.filter(a=>a.tipo==='audio'),fot=meus.filter(a=>a.tipo==='foto'),doc=meus.filter(a=>a.tipo==='documento');
+  $('audCount').textContent=aud.length;$('fotoCount').textContent=fot.length;$('docCount').textContent=doc.length;
+  $('audList').innerHTML=aud.length?(await Promise.all(aud.map(audioItemHTML))).join(''):'<p class="tiny muted">Nenhuma gravação ainda.</p>';
+  $('docList').innerHTML=doc.length?doc.map(d=>docItemHTML(d)).join(''):'<p class="tiny muted">Nenhum documento anexado.</p>';
+  $('fotoGrid').innerHTML=(await Promise.all(fot.map(async f=>`<div class="foto"><img src="${await urlAnexo(f.id)}" alt="" onclick="verFoto('${f.id}')"><button type="button" class="x" onclick="excluirAnexo('${f.id}')" aria-label="Excluir">×</button><div class="n">${esc(f.nome)}</div></div>`))).join('');}
+async function audioItemHTML(a){return `<div class="aitem"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span class="nm">${esc(a.nome)}</span><span class="badge gray">${a.duracao?fmtT(a.duracao):''} ${fmtB(a.tamanho)}</span><button type="button" class="ibtn" onclick="baixarAnexo('${a.id}')" title="Baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button><button type="button" class="ibtn danger" onclick="excluirAnexo('${a.id}')" title="Excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><audio controls preload="metadata" src="${await urlAnexo(a.id)}"></audio></div>`;}
+function docItemHTML(d,ro){return `<div class="aitem"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span><span class="nm">${esc(d.nome)}</span><span class="badge gray">${fmtB(d.tamanho)}</span><button type="button" class="ibtn" onclick="abrirAnexo('${d.id}')" title="Abrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="ibtn" onclick="baixarAnexo('${d.id}')" title="Baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>${ro?'':`<button type="button" class="ibtn danger" onclick="excluirAnexo('${d.id}')" title="Excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`}</div></div>`;}
+async function verFoto(id){$('fotoBig').src=await urlAnexo(id);abrir('mFoto');}
+async function abrirAnexo(id){const u=await urlAnexo(id);window.open(u,'_blank');}
+async function baixarAnexo(id){const a=await dbGet('anexos',id);if(a)download(a.nome,a.blob);}
+function excluirAnexo(id){const a=anexosMeta.find(x=>x.id===id);confirmar('Excluir anexo?',`<p class="small">${esc(a?.nome||'')} será apagado do aparelho. Não há como recuperar.</p>`,async()=>{await dbDel('anexos',id);anexosMeta=anexosMeta.filter(x=>x.id!==id);if(urlCache[id]){URL.revokeObjectURL(urlCache[id]);delete urlCache[id];}renderAnexosForm();renderArquivos();if($('mDet').classList.contains('open')&&a)verEntrevista(a.entrevistaId);toast('Anexo excluído');atualizarEspaco();});}
+
+/* ---------- PAINEL ---------- */
+const valOf=(e,id)=>{const v=(e.resp||{})[id];return Array.isArray(v)?v:v===''||v==null?null:v;};
+const contarAnexos=(id,t)=>anexosMeta.filter(a=>a.entrevistaId===id&&(!t||a.tipo===t)).length;
+function renderPainel(){const N=entrevistas.length;const coms=new Set(entrevistas.map(e=>e.resp?.comunidade).filter(Boolean));
+  $('painelSub').textContent=projeto.titulo||'Projeto sem título. Preencha na aba Projeto.';
+  const kp=[['ember',N,'Entrevistas'],['smoke',coms.size,'Comunidades'],['air',anexosMeta.filter(a=>a.tipo==='audio').length,'Gravações'],['smoke',anexosMeta.filter(a=>a.tipo==='foto').length,'Fotos'],['smoke',anexosMeta.filter(a=>a.tipo==='documento').length,'Documentos'],['air',entrevistas.filter(e=>valOf(e,'coletaData')).length,'Amostras de urina']];
+  $('kpis').innerHTML=kp.map(k=>`<div class="kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+  $('ultimas').innerHTML=N?entrevistas.slice(0,5).map(e=>itemHTML(e)).join(''):'<div class="empty"><div class="ic">🗒️</div><h4>Nenhuma entrevista</h4><p class="small">Toque em "Nova entrevista" para começar.</p></div>';
+  const porCom={};entrevistas.forEach(e=>{const c=e.resp?.comunidade||'(sem comunidade)';porCom[c]=(porCom[c]||0)+1});
+  $('porComunidade').innerHTML=N?barras(Object.entries(porCom).sort((a,b)=>b[1]-a[1]),N):'<p class="small muted">Sem dados ainda.</p>';
+  const draft=entrevistas.length;$('seguranca').innerHTML=`Dados guardados no IndexedDB deste aparelho. <span id="segEspaco"></span><br>Última entrevista guardada: <b>${N?fmtDt(entrevistas[0].atualizadoEm):'—'}</b>. Exporte o pacote .zip ao fim de cada dia de campo.`;atualizarEspaco();}
+function itemHTML(e){const ini=(e.resp?.nome||'?').split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+  return `<div class="item" onclick="verEntrevista('${e.id}')"><div class="av">${esc(ini)}</div><div class="bd"><div class="t">${esc(e.resp?.nome||'Sem nome')} <span class="badge ember" style="margin-left:6px">${esc(e.codigo)}</span></div>
+  <div class="m"><span>${esc(e.resp?.comunidade||'—')}${e.resp?.municipio?' · '+esc(e.resp.municipio):''}</span><span>${e.resp?.sexo||''}${e.resp?.idade?' · '+e.resp.idade+' anos':''}</span><span>${fmtDt(e.atualizadoEm)}</span></div></div>
+  <div class="att">${contarAnexos(e.id,'audio')?`<span class="att-pill">🎙 ${contarAnexos(e.id,'audio')}</span>`:''}${contarAnexos(e.id,'foto')?`<span class="att-pill">📷 ${contarAnexos(e.id,'foto')}</span>`:''}${contarAnexos(e.id,'documento')?`<span class="att-pill">📄 ${contarAnexos(e.id,'documento')}</span>`:''}</div></div>`;}
+
+/* ---------- LISTA ---------- */
+function popSelects(){const coms=[...new Set(entrevistas.map(e=>e.resp?.comunidade).filter(Boolean))].sort(),muns=[...new Set(entrevistas.map(e=>e.resp?.municipio).filter(Boolean))].sort();
+  [['fCom',coms,'Todas as comunidades'],['rCom',coms,'Todas as comunidades'],['fMun',muns,'Todos os municípios'],['rMun',muns,'Todos os municípios']].forEach(([id,arr,lb])=>{const s=$(id);const v=s.value;s.innerHTML=`<option value="">${lb}</option>`+arr.map(c=>`<option>${esc(c)}</option>`).join('');s.value=v;});
+  const s=$('aEnt');const v=s.value;s.innerHTML='<option value="">Todas as entrevistas</option>'+entrevistas.map(e=>`<option value="${e.id}">${esc(e.codigo)} · ${esc(e.resp?.nome||'')}</option>`).join('');s.value=v;}
+function renderLista(){popSelects();const q=$('fBusca').value.toLowerCase(),c=$('fCom').value,m=$('fMun').value;
+  const arr=entrevistas.filter(e=>(!c||e.resp?.comunidade===c)&&(!m||e.resp?.municipio===m)&&(!q||[e.codigo,e.resp?.nome,e.resp?.comunidade,e.resp?.municipio].join(' ').toLowerCase().includes(q)));
+  $('listaSub').textContent=`${arr.length} de ${entrevistas.length} entrevista(s)`;
+  $('lista').innerHTML=arr.length?arr.map(itemHTML).join(''):'<div class="empty"><div class="ic">🔍</div><h4>Nada encontrado</h4><p class="small">Ajuste a busca ou os filtros.</p></div>';}
+
+/* ---------- FICHA / DETALHE ---------- */
+function fichaHTML(e,opts={}){const r=e.resp||{};const linha=(k,v,long)=>`<div class="fr"><span class="k">${esc(k)}</span><span class="v ${v==null||v===''||(Array.isArray(v)&&!v.length)?'vazio':''} ${long?'long':''}">${v==null||v===''||(Array.isArray(v)&&!v.length)?'—':esc(Array.isArray(v)?v.join(', '):v)}</span></div>`;
+  let h='';SECS.filter(s=>s.items).forEach(s=>{h+=`<div class="ficha-sec"><h4>${s.num}. ${esc(s.title)}</h4>`+s.items.map(it=>{if(it.type==='code')return linha('Código',e.codigo);if(it.id==='nome'&&opts.anon)return linha('Nome','(omitido)');if(it.showIf&&r[it.showIf[0]]!==it.showIf[1])return '';
+    let v=r[it.id];if(it.type==='date'&&v)v=v.split('-').reverse().join('/');if(it.type==='number'&&v!==''&&v!=null)v=v+(it.unit?' '+it.unit:'');return linha(it.label,v);}).join('')+'</div>';});
+  const sr=SECS.find(s=>s.roteiro);h+=`<div class="ficha-sec"><h4>6. Roteiro semiestruturado</h4>`+sr.grupos.map(g=>`<div style="font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px">${esc(g.t)}</div>`+g.qs.map(q=>linha(q[1],(e.roteiro||{})[q[0]],true)).join('')).join('')+'</div>';
+  const c=e.consent||{};h+=`<div class="ficha-sec"><h4>7. Consentimento e contexto</h4>${linha('TCLE assinado',c.tcle?'Sim':'Não')}${linha('Termo de imagem e som de voz',c.imagem?'Sim':'Não')}${linha('Autorizou gravação',c.gravacao?'Sim':'Não')}${linha('Entrevistador(a)',e.entrevistador)}${linha('GPS',e.gps?`${e.gps.lat.toFixed(5)}, ${e.gps.lon.toFixed(5)} (±${Math.round(e.gps.acc)} m)`:'')}${linha('Observações',e.obs,true)}${linha('Registrado em',fmtDt(e.criadoEm))}${linha('Atualizado em',fmtDt(e.atualizadoEm))}</div>`;
+  return h;}
+async function verEntrevista(id){const e=entrevistas.find(x=>x.id===id);if(!e)return;$('detTitle').textContent=`${e.codigo} · ${e.resp?.nome||'Sem nome'}`;
+  const meus=anexosMeta.filter(a=>a.entrevistaId===id);const aud=meus.filter(a=>a.tipo==='audio'),fot=meus.filter(a=>a.tipo==='foto'),doc=meus.filter(a=>a.tipo==='documento');
+  let ax=`<div class="ficha-sec"><h4>Anexos (${meus.length})</h4>`;
+  ax+=aud.length?`<div class="alist" style="margin-bottom:10px">${(await Promise.all(aud.map(audioItemHTML))).join('')}</div>`:'';
+  ax+=fot.length?`<div class="fotos" style="margin-bottom:10px">${(await Promise.all(fot.map(async f=>`<div class="foto"><img src="${await urlAnexo(f.id)}" alt="" onclick="verFoto('${f.id}')"><div class="n">${esc(f.nome)}</div></div>`))).join('')}</div>`:'';
+  ax+=doc.length?`<div class="alist">${doc.map(d=>docItemHTML(d,true)).join('')}</div>`:'';
+  if(!meus.length)ax+='<p class="small muted">Sem anexos.</p>';ax+='</div>';
+  $('detBody').innerHTML=ax+fichaHTML(e);
+  $('detFoot').innerHTML=`<button class="btn danger sm" onclick="excluirEntrevista('${id}')">Excluir</button><span style="flex:1"></span><button class="btn sm" onclick="exportarZip('${id}')">Pacote .zip desta</button><button class="btn sm" onclick="imprimirFicha('${id}')">Imprimir / PDF</button><button class="btn p sm" onclick="editarEntrevista('${id}')">Editar</button>`;abrir('mDet');}
+function excluirEntrevista(id){const e=entrevistas.find(x=>x.id===id);confirmar('Excluir entrevista?',`<p class="small"><b>${esc(e.codigo)} · ${esc(e.resp?.nome||'')}</b> e todos os seus anexos (${contarAnexos(id)}) serão apagados do aparelho. Não há como recuperar.</p>`,async()=>{
+  const ax=await dbAnexosDe(id);for(const a of ax)await dbDel('anexos',a.id);await dbDel('entrevistas',id);await dbDel('rascunhos',id);entrevistas=entrevistas.filter(x=>x.id!==id);anexosMeta=anexosMeta.filter(a=>a.entrevistaId!==id);fechar('mDet');renderLista();renderPainel();toast('Entrevista excluída');});}
+function cabecalhoPrint(t){return `<div class="print-hd"><h2>${esc(t)}</h2><div class="small">${esc(projeto.titulo||'')}${projeto.pesq?' · '+esc(projeto.pesq):''}${projeto.inst?' · '+esc(projeto.inst):''}${projeto.caae?' · CAAE '+esc(projeto.caae):''}</div><div class="tiny muted">Gerado em ${new Date().toLocaleString('pt-BR')} · AR-CAMPO</div></div>`;}
+function imprimirFicha(id){const e=entrevistas.find(x=>x.id===id);$('printArea').innerHTML=cabecalhoPrint(`Ficha ${e.codigo}`)+fichaHTML(e);window.print();}
+function imprimirTodas(){if(!entrevistas.length)return toast('Nenhuma entrevista para imprimir','err');$('printArea').innerHTML=entrevistas.map((e,i)=>`<div style="${i?'break-before:page':''}">${cabecalhoPrint(`Ficha ${e.codigo}`)}${fichaHTML(e)}</div>`).join('');window.print();}
+function imprimirResultados(){if(!entrevistas.length)return toast('Nenhuma entrevista','err');$('printArea').innerHTML=cabecalhoPrint('Resultados descritivos')+$('resultados').innerHTML;window.print();}
+
+/* ---------- RESULTADOS (frequências, sem dependência externa) ---------- */
+function barras(pares,N,cls){return pares.map(([lb,n])=>`<div class="bar-row"><span class="lb" title="${esc(lb)}">${esc(lb)}</span><div class="tr"><i class="${cls||''}" style="width:${N?100*n/N:0}%"></i></div><span class="v">${n} · ${pct(n,N)}</span></div>`).join('');}
+function freq(arr,id,opts){const c={};opts.forEach(o=>c[o]=0);let semResp=0;arr.forEach(e=>{const v=valOf(e,id);if(v==null||(Array.isArray(v)&&!v.length)){semResp++;return;}(Array.isArray(v)?v:[v]).forEach(x=>{c[x]=(c[x]||0)+1});});return {c,semResp};}
+function numStat(arr,id){const v=arr.map(e=>valOf(e,id)).filter(x=>typeof x==='number'&&!isNaN(x));if(!v.length)return null;v.sort((a,b)=>a-b);const m=v.reduce((a,b)=>a+b,0)/v.length;const med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;return {n:v.length,media:m,mediana:med,min:v[0],max:v[v.length-1]};}
+function renderResultados(){popSelects();const c=$('rCom').value,m=$('rMun').value,s=$('rSexo').value;
+  const arr=entrevistas.filter(e=>(!c||e.resp?.comunidade===c)&&(!m||e.resp?.municipio===m)&&(!s||e.resp?.sexo===s));const N=arr.length;
+  if(!N){$('resultados').innerHTML='<div class="empty"><div class="ic">📊</div><h4>Sem dados para este recorte</h4><p class="small">Registre entrevistas ou altere os filtros.</p></div>';return;}
+  let h=`<div class="grid kpis" style="margin-bottom:16px"><div class="kpi ember"><b>${N}</b><span>Entrevistados</span></div>`;
+  ['idade','tempoResidencia','cigarros'].forEach(id=>{const st=numStat(arr,id);const it=ITEMS.find(x=>x.id===id);const curto={idade:'Idade média',tempoResidencia:'Residência média (anos)',cigarros:'Cigarros/dia (média)'};h+=`<div class="kpi smoke"><b>${st?st.media.toFixed(1):'—'}</b><span>${curto[id]} · n=${st?st.n:0}</span></div>`;});h+='</div>';
+  h+='<div class="grid2">';
+  SECS.filter(x=>x.items).forEach(sec=>{const its=sec.items.filter(it=>it.type==='radio'||it.type==='check');if(!its.length)return;
+    h+=`<div class="card"><h3>${sec.num}. ${esc(sec.title)}</h3>`+its.map(it=>{const {c,semResp}=freq(arr,it.id,it.opts);const respondentes=N-semResp;
+      return `<div class="chart"><h4>${esc(it.label)} <span class="tiny muted" style="font-weight:500">${it.type==='check'?'múltipla escolha · ':''}n=${respondentes}${semResp?' · '+semResp+' sem resposta':''}</span></h4>${barras(Object.entries(c),respondentes,sec.id==='saudeH'?'warn':sec.id==='expo'?'':sec.id==='bio'?'air':'smoke')}</div>`;}).join('')+'</div>';});
+  h+=`<div class="card"><h3>Variáveis numéricas</h3>`+['idade','tempoResidencia','cigarros'].map(id=>{const st=numStat(arr,id);const it=ITEMS.find(x=>x.id===id);return `<h4 style="font-size:13.5px;margin:8px 0">${esc(it.label)} <span class="tiny muted" style="font-weight:500">${it.unit}</span></h4>`+(st?`<div class="numstat"><div><b>${st.n}</b><span>n</span></div><div><b>${st.media.toFixed(1)}</b><span>média</span></div><div><b>${st.mediana}</b><span>mediana</span></div><div><b>${st.min}</b><span>mín</span></div><div><b>${st.max}</b><span>máx</span></div></div>`:'<p class="small muted">Sem valores.</p>');}).join('')+'</div>';
+  // cruzamento: sintomas x frequência de exposição
+  const fe=ITEMS.find(x=>x.id==='freqExposicao'),si=ITEMS.find(x=>x.id==='sintomas');
+  h+=`<div class="card"><h3>Sintomas por frequência de exposição</h3><p class="tiny muted" style="margin-bottom:8px">Contagem de entrevistados que relataram cada sintoma, por categoria da pergunta 3.3. Descritivo, sem teste estatístico.</p><div style="overflow-x:auto"><table class="tb"><tr><th>Sintoma</th>${fe.opts.map(o=>`<th>${esc(o)}</th>`).join('')}<th>Total</th></tr>`;
+  const nPorFe={};fe.opts.forEach(o=>nPorFe[o]=arr.filter(e=>valOf(e,'freqExposicao')===o).length);
+  h+=`<tr><td class="muted">Entrevistados (n)</td>${fe.opts.map(o=>`<td class="n">${nPorFe[o]}</td>`).join('')}<td class="n">${N}</td></tr>`;
+  si.opts.forEach(sy=>{let tot=0;h+=`<tr><td>${esc(sy)}</td>`+fe.opts.map(o=>{const n=arr.filter(e=>valOf(e,'freqExposicao')===o&&(valOf(e,'sintomas')||[]).includes(sy)).length;tot+=n;return `<td class="n">${n}${nPorFe[o]?' <span class="muted">('+pct(n,nPorFe[o])+')</span>':''}</td>`;}).join('')+`<td class="n">${tot}</td></tr>`;});
+  h+='</table></div></div></div>';
+  const porCom={};arr.forEach(e=>{const k=e.resp?.comunidade||'(sem comunidade)';porCom[k]=(porCom[k]||0)+1});
+  h+=`<div class="card"><h3>Entrevistas por comunidade</h3>${barras(Object.entries(porCom).sort((a,b)=>b[1]-a[1]),N,'smoke')}</div>`;
+  $('resultados').innerHTML=h;}
+
+/* ---------- ARQUIVOS ---------- */
+async function renderArquivos(){popSelects();const t=$('aTipo').value,en=$('aEnt').value;const arr=anexosMeta.filter(a=>(!t||a.tipo===t)&&(!en||a.entrevistaId===en)).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
+  const tot=anexosMeta.reduce((s,a)=>s+a.tamanho,0);
+  if(!arr.length){$('arquivos').innerHTML=`<div class="empty"><div class="ic">📁</div><h4>Nenhum arquivo</h4><p class="small">Fotos, gravações e documentos aparecem aqui conforme forem anexados nas entrevistas.</p></div>`;return;}
+  const porEnt={};arr.forEach(a=>{(porEnt[a.entrevistaId]=porEnt[a.entrevistaId]||[]).push(a)});
+  let h=`<p class="small muted" style="margin-bottom:14px">${arr.length} arquivo(s) · ${fmtB(arr.reduce((s,a)=>s+a.tamanho,0))} neste recorte · ${fmtB(tot)} no total</p>`;
+  for(const [id,list] of Object.entries(porEnt)){const e=entrevistas.find(x=>x.id===id);h+=`<div class="card"><h3>${e?esc(e.codigo)+' · '+esc(e.resp?.nome||''):'<span class="badge warn">Entrevista não guardada (rascunho)</span>'} <button class="btn sm" style="margin-left:auto" onclick="${e?`verEntrevista('${id}')`:''}">Abrir</button></h3>`;
+    const fot=list.filter(a=>a.tipo==='foto');if(fot.length)h+=`<div class="fotos" style="margin-bottom:10px">${(await Promise.all(fot.map(async f=>`<div class="foto"><img src="${await urlAnexo(f.id)}" alt="" onclick="verFoto('${f.id}')"><button class="x" onclick="excluirAnexo('${f.id}')">×</button><div class="n">${esc(f.nome)}</div></div>`))).join('')}</div>`;
+    const rest=list.filter(a=>a.tipo!=='foto');if(rest.length)h+=`<div class="alist">${(await Promise.all(rest.map(a=>a.tipo==='audio'?audioItemHTML(a):docItemHTML(a)))).join('')}</div>`;h+='</div>';}
+  $('arquivos').innerHTML=h;}
+
+/* ---------- EXPORTAÇÃO ---------- */
+const anon=()=>$('expAnon').checked;
+function linhaCSV(e,anonimo){const r=e.resp||{};const row={codigo:e.codigo,nome:anonimo?'':(r.nome||''),entrevistador:e.entrevistador||'',registrado_em:e.criadoEm||'',atualizado_em:e.atualizadoEm||''};
+  ITEMS.forEach(it=>{if(it.type==='code'||it.id==='nome')return;const v=r[it.id];row[it.id]=Array.isArray(v)?v.join(' | '):(v??'');});
+  ROTEIRO.forEach(q=>row[q[0]]=(e.roteiro||{})[q[0]]||'');const c=e.consent||{};row.tcle=c.tcle?'Sim':'Não';row.termo_imagem_voz=c.imagem?'Sim':'Não';row.autorizou_gravacao=c.gravacao?'Sim':'Não';
+  row.gps_lat=e.gps?e.gps.lat:'';row.gps_lon=e.gps?e.gps.lon:'';row.gps_precisao_m=e.gps?Math.round(e.gps.acc):'';row.observacoes=e.obs||'';
+  row.n_fotos=contarAnexos(e.id,'foto');row.n_audios=contarAnexos(e.id,'audio');row.n_documentos=contarAnexos(e.id,'documento');return row;}
+function csvTexto(anonimo){if(!entrevistas.length)return null;const rows=entrevistas.map(e=>linhaCSV(e,anonimo));const cols=Object.keys(rows[0]);const q=v=>{const s=String(v??'').replace(/"/g,'""');return /[;"\n\r]/.test(s)?`"${s}"`:s;};return '\ufeff'+cols.join(';')+'\r\n'+rows.map(r=>cols.map(c=>q(r[c])).join(';')).join('\r\n');}
+function dadosJSON(anonimo){return {app:'AR-CAMPO',versao:APP_VER,exportadoEm:new Date().toISOString(),projeto,anonimo,n:entrevistas.length,entrevistas:entrevistas.map(e=>{const x=JSON.parse(JSON.stringify(e));if(anonimo&&x.resp)x.resp.nome='';x.anexos=anexosMeta.filter(a=>a.entrevistaId===e.id).map(a=>({id:a.id,tipo:a.tipo,nome:a.nome,mime:a.mime,tamanho:a.tamanho,duracao:a.duracao,criadoEm:a.criadoEm}));return x;})};}
+function exportarCSV(){const t=csvTexto(anon());if(!t)return toast('Nenhuma entrevista para exportar','err');download(`arcampo_${hoje()}.csv`,new Blob([t],{type:'text/csv;charset=utf-8'}));toast('CSV gerado','ok');}
+const hoje=()=>new Date().toISOString().slice(0,10);
+async function exportarJSON(completo){if(!entrevistas.length)return toast('Nenhuma entrevista para exportar','err');const d=dadosJSON(completo?false:anon());
+  if(completo){toast('Preparando backup, aguarde…');d.backupCompleto=true;const ax=await dbAll('anexos');d.arquivos=[];for(const a of ax)d.arquivos.push({id:a.id,entrevistaId:a.entrevistaId,tipo:a.tipo,nome:a.nome,mime:a.mime,duracao:a.duracao||null,criadoEm:a.criadoEm,base64:await blobB64(a.blob)});}
+  download(`arcampo_${completo?'backup_completo':'dados'}_${hoje()}.json`,new Blob([JSON.stringify(d)],{type:'application/json'}));toast(completo?'Backup completo gerado':'JSON gerado','ok');}
+const blobB64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(b);});
+function b64Blob(b64,mime){const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime});}
+async function importarBackup(input){const f=input.files[0];input.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.entrevistas)throw new Error('Arquivo sem entrevistas');
+  let nE=0,nA=0;for(const e of d.entrevistas){if(entrevistas.find(x=>x.id===e.id))continue;const x={...e};delete x.anexos;await dbPut('entrevistas',x);entrevistas.push(x);nE++;}
+  if(d.arquivos)for(const a of d.arquivos){if(anexosMeta.find(x=>x.id===a.id))continue;const blob=b64Blob(a.base64,a.mime);const item={id:a.id,entrevistaId:a.entrevistaId,tipo:a.tipo,nome:a.nome,mime:a.mime,duracao:a.duracao,criadoEm:a.criadoEm,blob};await dbPut('anexos',item);anexosMeta.push({...item,blob:undefined,tamanho:blob.size});nA++;}
+  entrevistas.sort((a,b)=>(b.atualizadoEm||'').localeCompare(a.atualizadoEm||''));$('impHint').textContent=`Restaurado: ${nE} entrevista(s) e ${nA} anexo(s) novos.`;toast(`${nE} entrevista(s) e ${nA} anexo(s) restaurados`,'ok');renderPainel();atualizarEspaco();}catch(e){console.error(e);toast('Falha ao restaurar: '+e.message,'err');}}
+/* ZIP (método store, sem compressão, sem biblioteca externa) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipar(entries){const enc=new TextEncoder();const parts=[],cd=[];let off=0;const d=new Date();const dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  const w16=(v)=>[v&255,(v>>8)&255],w32=(v)=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const en of entries){const nm=enc.encode(en.name),data=en.data,crc=crc32(data);const lh=new Uint8Array([...w32(0x04034b50),...w16(20),...w16(0x0800),...w16(0),...w16(dt),...w16(dd),...w32(crc),...w32(data.length),...w32(data.length),...w16(nm.length),...w16(0)]);
+    parts.push(lh,nm,data);cd.push(new Uint8Array([...w32(0x02014b50),...w16(20),...w16(20),...w16(0x0800),...w16(0),...w16(dt),...w16(dd),...w32(crc),...w32(data.length),...w32(data.length),...w16(nm.length),...w16(0),...w16(0),...w16(0),...w16(0),...w32(0),...w32(off)]),nm);off+=lh.length+nm.length+data.length;}
+  const cdLen=cd.reduce((s,p)=>s+p.length,0);const eocd=new Uint8Array([...w32(0x06054b50),...w16(0),...w16(0),...w16(entries.length),...w16(entries.length),...w32(cdLen),...w32(off),...w16(0)]);return new Blob([...parts,...cd,eocd],{type:'application/zip'});}
+async function exportarZip(soId){const lista=soId?entrevistas.filter(e=>e.id===soId):entrevistas;if(!lista.length)return toast('Nenhuma entrevista','err');toast('Gerando pacote, aguarde…');const enc=new TextEncoder();const entries=[];
+  const d=dadosJSON(false);if(soId){d.entrevistas=d.entrevistas.filter(e=>e.id===soId);d.n=1;}entries.push({name:'dados.json',data:enc.encode(JSON.stringify(d,null,1))});
+  const csv=csvTexto(false);if(csv&&!soId)entries.push({name:'dados.csv',data:enc.encode(csv)});
+  const anonCsv=csvTexto(true);if(anonCsv&&!soId)entries.push({name:'dados_sem_nomes.csv',data:enc.encode(anonCsv)});
+  entries.push({name:'LEIA-ME.txt',data:enc.encode(`AR-CAMPO · pacote exportado em ${new Date().toLocaleString('pt-BR')}\nProjeto: ${projeto.titulo||'(sem título)'}\nEntrevistas: ${lista.length}\n\ndados.csv: uma linha por entrevista (separador ;). dados_sem_nomes.csv: mesma tabela sem o nome.\ndados.json: todas as respostas e a lista de anexos.\nUma pasta por entrevista (código) com ficha.txt, fotos, gravações e documentos.\n`)});
+  for(const e of lista){const pasta=safe(e.codigo)+'/';const ficha=fichaTexto(e);entries.push({name:pasta+'ficha.txt',data:enc.encode(ficha)});const ax=await dbAnexosDe(e.id);for(const a of ax){entries.push({name:pasta+a.tipo+'s/'+a.nome,data:new Uint8Array(await a.blob.arrayBuffer())});}}
+  const blob=zipar(entries);download(`arcampo_${soId?safe(lista[0].codigo):'pacote'}_${hoje()}.zip`,blob);toast(`Pacote gerado (${fmtB(blob.size)})`,'ok');}
+function fichaTexto(e){const r=e.resp||{};let t=`AR-CAMPO · FICHA ${e.codigo}\n${projeto.titulo||''}\nRegistrado: ${fmtDt(e.criadoEm)} · Atualizado: ${fmtDt(e.atualizadoEm)} · Entrevistador(a): ${e.entrevistador||'-'}\n\n`;
+  SECS.filter(s=>s.items).forEach(s=>{t+=`== ${s.num}. ${s.title} ==\n`;s.items.forEach(it=>{if(it.type==='code')return;const v=r[it.id];t+=`${it.label}: ${Array.isArray(v)?v.join(', ')||'-':(v===''||v==null?'-':v)}\n`;});t+='\n';});
+  t+='== 6. Roteiro semiestruturado ==\n';ROTEIRO.forEach(q=>t+=`${q[1]}\n  ${(e.roteiro||{})[q[0]]||'-'}\n`);const c=e.consent||{};t+=`\nTCLE: ${c.tcle?'Sim':'Não'} · Termo imagem/voz: ${c.imagem?'Sim':'Não'} · Gravação autorizada: ${c.gravacao?'Sim':'Não'}\nGPS: ${e.gps?e.gps.lat+', '+e.gps.lon:'-'}\nObservações: ${e.obs||'-'}\n`;return t;}
+function apagarTudo(){confirmar('Apagar tudo?',`<p class="small">Todas as <b>${entrevistas.length} entrevistas</b> e <b>${anexosMeta.length} anexos</b> serão apagados deste aparelho. Antes, exporte o pacote .zip. Digite APAGAR para confirmar:</p><input class="inp" id="confTxt" style="margin-top:10px">`,async()=>{if($('confTxt').value!=='APAGAR')return toast('Confirmação incorreta','err');
+  for(const s of ['entrevistas','anexos','rascunhos'])await tx(s,'readwrite',st=>st.clear());entrevistas=[];anexosMeta=[];Object.values(urlCache).forEach(u=>URL.revokeObjectURL(u));urlCache={};renderPainel();toast('Tudo apagado');atualizarEspaco();});}
+
+/* ---------- PROJETO ---------- */
+function renderProjeto(){['titulo','pesq','orient','inst','caae','entrev'].forEach(k=>$('pj_'+k).value=projeto[k]||'');$('verInfo').textContent='Versão '+APP_VER;}
+async function salvarProjeto(){['titulo','pesq','orient','inst','caae','entrev'].forEach(k=>projeto[k]=$('pj_'+k).value.trim());await dbPut('config',{k:'projeto',v:projeto});renderCapa();toast('Projeto guardado','ok');}
+function renderCapa(){const f=(k,l)=>`<div><b>${l}</b><span class="${projeto[k]?'':'vazio'}">${projeto[k]?esc(projeto[k]):'não informado'}</span></div>`;$('capaMeta').innerHTML=f('titulo','Projeto')+f('pesq','Pesquisa')+f('orient','Orientação')+f('inst','Instituição');}
+
+/* ---------- INFRA: rede, espaço, rascunhos, SW ---------- */
+function rede(){const p=$('pillNet');const on=navigator.onLine;p.className='pill '+(on?'on':'off');p.querySelector('span').textContent=on?'Online':'Offline, tudo funciona';}
+async function atualizarEspaco(){const p=$('pillDb');try{if(navigator.storage&&navigator.storage.estimate){const est=await navigator.storage.estimate();const u=est.usage||0,q=est.quota||0;p.className='pill '+(q&&u/q>.8?'off':'on');p.querySelector('span').textContent=fmtB(u)+(q?' de '+fmtB(q):'');const s=$('segEspaco');if(s)s.textContent=`Espaço usado: ${fmtB(u)}${q?' de '+fmtB(q)+' disponíveis':''}.`;}else p.querySelector('span').textContent='Armazenamento local';}catch(e){p.querySelector('span').textContent='Armazenamento local';}}
+async function recuperarRascunhos(){const rs=await dbAll('rascunhos');const pend=rs.filter(r=>!entrevistas.find(e=>e.id===r.id&&e.atualizadoEm>=r.em));if(!pend.length)return;
+  const r=pend.sort((a,b)=>b.em.localeCompare(a.em))[0];const v=r.v;
+  confirmar('Rascunho não guardado',`<p class="small">Há uma entrevista em rascunho (<b>${esc(v.codigo)}</b>${v.resp?.nome?' · '+esc(v.resp.nome):''}, ${fmtDt(r.em)}) que não foi guardada. Deseja continuar de onde parou?</p>`,async()=>{editId=r.id;buildForm(v);await entrar();go('nova');});
+  $('confOk').className='btn p';$('confOk').textContent='Continuar';const cancel=$('mConf').querySelector('.mf .btn:not(#confOk)');cancel.textContent='Descartar';cancel.onclick=async()=>{await dbDel('rascunhos',r.id);const orfaos=anexosMeta.filter(a=>a.entrevistaId===r.id&&!entrevistas.find(e=>e.id===r.id));if(orfaos.length&&!confirm(`Descartar também ${orfaos.length} anexo(s) deste rascunho?`)){fechar('mConf');return;}for(const a of orfaos){await dbDel('anexos',a.id);}anexosMeta=anexosMeta.filter(a=>!orfaos.includes(a));fechar('mConf');restaurarConf();};}
+function restaurarConf(){$('confOk').className='btn danger';$('confOk').textContent='Confirmar';const cancel=$('mConf').querySelector('.mf .btn:not(#confOk)');cancel.textContent='Cancelar';cancel.onclick=()=>fechar('mConf');}
+$('mConf').addEventListener('transitionend',()=>{});
+window.addEventListener('online',rede);window.addEventListener('offline',rede);
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW',e));
+(async function init(){try{await openDB();await carregarTudo();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});renderCapa();rede();atualizarEspaco();
+  $('capaNote').textContent=`${entrevistas.length} entrevista(s) e ${anexosMeta.length} anexo(s) guardados neste aparelho`;
+  const origConfOk=$('confOk');origConfOk.addEventListener('click',()=>setTimeout(restaurarConf,50));
+  setTimeout(recuperarRascunhos,600);
+  if(location.hash==='#nova'){entrar();novaEntrevista();}}
+  catch(e){console.error(e);$('capaNote').textContent='Erro ao abrir o banco de dados local: '+e.message;$('capaNote').style.color='var(--bad)';}})();
+</script>
+</body>
+</html>

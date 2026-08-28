@@ -1,0 +1,19 @@
+{
+  "name": "AR-CAMPO | Fumaça, queimadas e saúde",
+  "short_name": "AR-CAMPO",
+  "description": "Coleta offline de entrevistas sobre exposição à fumaça de queimadas, saúde e biomonitoramento. UNEMAT, Cáceres-MT.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#C2410C",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Nova entrevista", "short_name": "Nova", "url": "./index.html#nova", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
